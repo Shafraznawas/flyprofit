@@ -3088,9 +3088,12 @@ function renderFlightTable() {
   });
 }
 
-function deleteFlight(idx) {
+async function deleteFlight(idx) {
   const flights = getAllFlights();
   const target = flights[idx];
+  if (!target) return;
+  // Del sits right beside Edit, and there is no undo — always ask first.
+  if (!(await showConfirm(`Delete ${target.flightNo || 'this flight'}${target.date ? ' on ' + target.date : ''}?`))) return;
   if (state.sectors.includes(target)) {
     state.sectors = state.sectors.filter(f => f !== target);
   } else {
@@ -4033,8 +4036,8 @@ $('btnExportPDF').addEventListener('click', () => {
   doc.setFont(undefined,'bold'); doc.text('Block Hours Summary', 14, y); y += 6; doc.setFont(undefined,'normal');
   const blockLabel = c.flyingPay.overrideUsed ? `${minutesToHHMM(c.blockOverrideMin)} [Company Override]` : minutesToHHMM(c.flyingPay.totalBlockMin);
   addLine('Total Block Hours', blockLabel);
-  addLine('  Tier 1 (' + minutesToHHMM(c.flyingPay.tier1Min) + ' @ $13.50)', fmtLKR(c.flyingPay.tier1USD * c.dollarRate));
-  addLine('  Tier 2 (' + minutesToHHMM(c.flyingPay.tier2Min) + ' @ $32.00)', fmtLKR(c.flyingPay.tier2USD * c.dollarRate));
+  addLine('  Tier 1 (' + minutesToHHMM(c.flyingPay.tier1Min) + ' @ ' + fmtUSD(getRates().tier1) + ')', fmtLKR(c.flyingPay.tier1USD * c.dollarRate));
+  addLine('  Tier 2 (' + minutesToHHMM(c.flyingPay.tier2Min) + ' @ ' + fmtUSD(getRates().tier2) + ')', fmtLKR(c.flyingPay.tier2USD * c.dollarRate));
   y += 4;
 
   doc.setFont(undefined,'bold'); doc.text('A. Earnings', 14, y); y += 6; doc.setFont(undefined,'normal');
@@ -4045,7 +4048,7 @@ $('btnExportPDF').addEventListener('click', () => {
 
   const productivePay = (c.flyingPay.tier1USD + c.flyingPay.tier2USD) * c.dollarRate - c.mealDeductionsLKR;
   addLine('Productive Pay  (Tier1+Tier2 - Meal Ded.)', fmtLKR(productivePay));
-  if (c.flyingPay.actingCMMin > 0) addLine('Acting CM Pay', fmtLKR(c.flyingPay.actingCMUSD * c.dollarRate));
+  if (c.flyingPay.actingCMMin > 0) addLine(`Acting ${getRates().actingLabel || 'CM'} Pay`, fmtLKR(c.flyingPay.actingCMUSD * c.dollarRate));
   if (c.flyingPay.mutualSpecialMin > 0) addLine('Mutual Swap Pay', fmtLKR(c.flyingPay.mutualSpecialUSD * c.dollarRate));
   addLine('Turnaround Pay', fmtLKR(c.turnaroundPayLKR));
   if (c.annualLeavePayLKR > 0) addLine(`Annual Leave Pay (${c.annualLeaveDays} day${c.annualLeaveDays === 1 ? '' : 's'})`, fmtLKR(c.annualLeavePayLKR));
@@ -4066,6 +4069,8 @@ $('btnExportPDF').addEventListener('click', () => {
   addLine('Welfare', fmtLKR(c.welfare));
   addLine('FAU', fmtLKR(c.fau));
   addLine('Stamp Duty', fmtLKR(c.stampDuty));
+  if (c.additionalDeductions > 0) addLine('Additional Deductions', fmtLKR(c.additionalDeductions));
+  if (c.apit.tax > 0) addLine('APIT Tax (from B)', fmtTax(c.apit.tax));
   doc.setFont(undefined,'bold'); addLine('TOTAL DEDUCTIONS', fmtLKR(c.totalDeductions)); doc.setFont(undefined,'normal');
   y += 4;
 
