@@ -242,6 +242,8 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
 .nh-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
 .nh-title{font-size:1.12rem;font-weight:700;color:var(--tx1);}
 .nh-from{font-size:.74rem;color:var(--tx2);margin-top:2px;}
+.show-flights{display:block;width:100%;margin-top:10px;padding:8px;border:0;background:none;color:var(--tx2);font-family:var(--sans);font-size:.78rem;text-decoration:underline;cursor:pointer;}
+#page-roster.tidy #flightTableWrap,#page-roster.tidy #parseWarnings,#page-roster.tidy #rateCard{display:none!important;}
 .last-sal{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-bottom:var(--sp5);padding:var(--sp5);text-align:left;font-family:var(--sans);color:var(--tx1);cursor:pointer;border:1px solid rgba(var(--accent-rgb),.3);border-radius:var(--r-lg);background:rgba(var(--accent-rgb),.09);}
 .last-sal small{display:block;font-size:.75rem;color:var(--tx2);}
 .last-sal b{display:block;font-size:1.6rem;margin:2px 0;}
@@ -449,6 +451,7 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
         </div>
 
         <button class="btn-outline" id="btnAddManualFlight">+ Add Flight Manually</button>
+        <button type="button" class="show-flights" id="btnShowFlights" style="display:none;">Show my last roster's flights</button>
       </div>
     </div>
     <div id="flightTableWrap" style="display:none;">
@@ -2546,16 +2549,23 @@ $('btnAddManualFlight').addEventListener('click', async () => {
 function renderLastSalary(c) {
   const el = $('lastSalary');
   el.style.display = c ? 'flex' : 'none';
-  if (!c) { el.innerHTML = ''; return; }
+  if (!c) { el.innerHTML = ''; setRosterTidy(false); return; }
   // Once the salary is up here, the upload box is for the next roster, so it
   // must not still look filled.
   if (getAllFlights().length) {
     setUploadStatus('', '');
     $('uploadStatus').style.display = 'none';
     $('uzTitle').textContent = 'Tap to upload new roster';
+    setRosterTidy(true);
   }
   const s = salaryMonth(shownMonth());
   el.innerHTML = `<span><small>${s ? MONTH_NAMES[s.m - 1] + ' salary' : 'Your salary'}</small><b>LKR ${money(num0(takeHome(c)))}</b><small>Tap to see details</small></span>${uiIcon('next')}`;
+}
+
+// Tidy hides the flights of a roster whose salary is already worked out.
+function setRosterTidy(on) {
+  $('page-roster').classList.toggle('tidy', on);
+  $('btnShowFlights').style.display = on ? '' : 'none';
 }
 
 // The rate box is only in the way when the shared rate has already filled it.
@@ -3189,7 +3199,9 @@ async function restoreLastRoster() {
       if (d.inputs && d.inputs[id]) { $(id).value = d.inputs[id]; _carriedInputs.add(id); }
     });
     setRateAuto(!!d.rateAuto);
+    const rateBefore = $('dollarRate').value;
     applyMonthRate();
+    const rateMoved = $('dollarRate').value !== rateBefore;
     if (d.sectors.length) {
       const err = state.warnings.length;
       setUploadStatus(d.sectors.length + ' sectors' + (err ? ' &middot; ' + err + ' need review' : ' loaded'),
@@ -3201,13 +3213,14 @@ async function restoreLastRoster() {
     state.restoring = false;
     const mine = state.sectors;
     if (state.calculated && parseFloat($('dollarRate').value) > 0) {
+      setRosterTidy(true);
       const gate = await checkDeviceTrialGate();
       // A roster shared into the app may have landed while that was checking.
       if (gate.allowed && state.sectors === mine && !state.viewingHistory) {
-        state.restoring = true;
+        state.restoring = !rateMoved;
         calculateSalary();
         updateStatCards();
-      }
+      } else if (!state.lastCalculation) setRosterTidy(false);
     }
   } catch (e) {
     // Unreadable data must never stop the app opening: forget it, start clean.
@@ -3237,12 +3250,12 @@ function setRateAuto(on) {
   if (h) h.textContent = on ? 'Filled in for this month' : 'Changes monthly';
 }
 
-// Fills the USD Rate for the loaded roster's month. Never replaces a rate the
-// crew typed themselves. Returns true when the field holds the shared rate.
+// Fills the USD Rate for the loaded roster's month. The owner's rate wins over
+// a typed one: the crew are only asked while the owner has not set it.
+// Returns true when the field holds the shared rate.
 function applyMonthRate() {
   if (!state.rosterMonth) return false;
   const el = $('dollarRate');
-  if (el.value && !state.rateAuto) return false;
   const rate = Number(_readStore(RATES_KEY, {})[state.rosterMonth]);
   if (!(rate >= 100 && rate <= 1000)) return false;
   const changed = parseFloat(el.value) !== rate;
@@ -4227,6 +4240,8 @@ $('btnAddBasic').addEventListener('click', () => {
 
 $('btnBackToRoster').addEventListener('click', backToRoster);
 $('lastSalary').addEventListener('click', () => goTo('page-home'));
+$('btnShowFlights').addEventListener('click', () => setRosterTidy(false));
+$('btnAddManualFlight').addEventListener('click', () => setRosterTidy(false));
 document.querySelectorAll('.eye-btn').forEach(b => b.addEventListener('click', () =>
   setMoneyHidden(!document.documentElement.classList.contains('hide-money'))));
 setMoneyHidden(localStorage.getItem('sla_hide_money') === '1');
