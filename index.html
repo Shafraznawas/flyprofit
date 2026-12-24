@@ -3212,12 +3212,15 @@ async function restoreLastRoster() {
     // meanwhile is saved as normal.
     state.restoring = false;
     const mine = state.sectors;
-    if (state.calculated && parseFloat($('dollarRate').value) > 0) {
+    // Closed before Calculate was tapped: work it out now, so the app always
+    // opens fresh. Only a missing rate leaves the roster waiting.
+    if (parseFloat($('dollarRate').value) > 0) {
       setRosterTidy(true);
       const gate = await checkDeviceTrialGate();
       // A roster shared into the app may have landed while that was checking.
       if (gate.allowed && state.sectors === mine && !state.viewingHistory) {
-        state.restoring = !rateMoved;
+        state.restoring = state.calculated && !rateMoved;
+        state.calculated = true;
         calculateSalary();
         updateStatCards();
       } else if (!state.lastCalculation) setRosterTidy(false);
