@@ -84,7 +84,7 @@ body{background:var(--bg);color:var(--tx1);font-family:var(--sans);display:flex;
 .tb-calc{background:linear-gradient(135deg,var(--purple),var(--purple2));border:none;color:var(--on-accent,#fff);border-radius:11px;padding:9px 15px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:var(--sans);box-shadow:0 4px 14px rgba(var(--accent-rgb),.26);display:flex;align-items:center;gap:6px;white-space:nowrap;transition:transform .12s ease,box-shadow .15s;}
 .tb-calc svg{width:15px;height:15px;flex-shrink:0;}
 .tb-calc:active{transform:scale(.97);}
-.tb-calc:disabled{background:var(--inp);color:var(--tx3);box-shadow:none;cursor:not-allowed;opacity:.55;}
+.tb-calc.off{background:var(--inp);color:var(--tx3);box-shadow:none;cursor:not-allowed;opacity:.55;}
 .tb-install{background:rgba(var(--accent-rgb),.12);border:1px solid var(--purple2);color:var(--purple3);border-radius:11px;padding:9px 13px;font-size:.76rem;font-weight:600;cursor:pointer;font-family:var(--sans);display:flex;align-items:center;gap:5px;white-space:nowrap;}
 .tb-help{background:transparent;border:1px solid var(--b1);color:var(--tx2);border-radius:50%;width:34px;height:34px;cursor:pointer;font-family:var(--sans);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .tb-help svg{width:17px;height:17px;}
@@ -146,6 +146,15 @@ body{background:var(--bg);color:var(--tx1);font-family:var(--sans);display:flex;
 .nh-tag{font-size:.68rem;color:var(--tx3);margin-top:var(--sp3);line-height:1.5;}
 .nh-split{font-size:.74rem;color:var(--tx2);margin-top:var(--sp2);line-height:1.5;}
 .nh-split b{color:var(--tx1);font-weight:700;}
+
+/* Small notes on the Result page, and the message bar */
+.restored-note{display:none;font-size:.72rem;color:var(--tx3);text-align:center;margin-bottom:10px;}
+.basic-warn{display:none;align-items:center;gap:10px;margin-top:12px;}
+.basic-warn span{flex:1;line-height:1.5;}
+.basic-warn button{flex-shrink:0;background:transparent;border:1px solid currentColor;color:inherit;border-radius:9px;padding:9px 13px;font:600 .74rem var(--sans);cursor:pointer;}
+.need{outline:2px solid var(--amber);outline-offset:2px;}
+#fpToast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:9000;width:max-content;max-width:calc(100vw - 40px);background:var(--tx1);color:var(--bg);font:600 .82rem/1.45 var(--sans);text-align:center;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;}
+#fpToast.on{opacity:1;transform:translate(-50%,0);}
 
 /* CARDS */
 .card{background:var(--card);border:1px solid var(--b0);border-radius:var(--r-md);overflow:hidden;box-shadow:var(--elev1);}
@@ -401,6 +410,7 @@ table.flights tr.warn-row td{background:rgba(245,158,11,.06)!important;}
 
   <!-- PAGE 2: RESULT -->
   <div class="page" id="page-home">
+    <div class="restored-note" id="restoredNote"></div>
     <div class="stat-row">
       <div class="stat-card"><div class="ghost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5a2.1 2.1 0 0 0-3-3L13 8 4.8 6.2a.5.5 0 0 0-.5.8l4.2 4.2-2 2-2.3-.4a.5.5 0 0 0-.4.9l2.6 1.6 1.6 2.6a.5.5 0 0 0 .9-.4l-.4-2.3 2-2 4.2 4.2a.5.5 0 0 0 .8-.5Z"/></svg></div><div class="s-lbl">Block Hours</div><div class="s-val c" id="statBlock">00:00</div></div>
       <div class="stat-card"><div class="ghost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 9h1a3.5 3.5 0 0 1 0 7h-1"/><path d="M4 9h13v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z"/><path d="M7 3v2.5"/><path d="M11 3v2.5"/><path d="M15 3v2.5"/></svg></div><div class="s-lbl">Turnarounds</div><div class="s-val a" id="statTurns">0 Duties</div></div>
@@ -416,6 +426,7 @@ table.flights tr.warn-row td{background:rgba(245,158,11,.06)!important;}
       <div class="nh-split" id="netSalarySplit"></div>
       <div class="nh-tag" id="netSalaryTag">Upload your roster on the Roster tab, then tap Calculate</div>
     </div>
+    <div class="warning-box basic-warn" id="basicWarn"><span>Your Basic Salary is empty, so this salary is too low.</span><button type="button" id="btnAddBasic">Add it</button></div>
     <div class="card" id="fullBreakdownCard" style="display:none;">
       <div class="card-head"><span class="card-ico">🧾</span><div><div class="card-title">Full Breakdown</div></div></div>
       <div class="card-body" id="resultsArea"></div>
@@ -512,7 +523,7 @@ table.flights tr.warn-row td{background:rgba(245,158,11,.06)!important;}
       <div class="card-body" id="logbookSummary"></div>
     </div>
     <details class="fold">
-      <summary><span class="fold-ico">🏨</span><span class="fold-t"><b>Long Stays</b><i>2+ nights · yearly quota, by station</i></span><span class="fold-arw">▸</span></summary>
+      <summary><span class="fold-ico">🏨</span><span class="fold-t"><b>Long Stays</b><i>2+ nights, by station</i></span><span class="fold-arw">▸</span></summary>
       <div class="fold-body"><div id="logbookLongStays"></div></div>
     </details>
     <details class="fold">
@@ -1764,7 +1775,8 @@ function calculateTurnaroundPay(sectors) {
     totalUSD += rate;
     const firstFlight = group[0].flightNo || '';
     const dest = group[group.length-1].dest || '';
-    details.push({ date: group[0].date, totalMin, rate, flightNo: firstFlight, dest, dutyId: group[0].dutyId });
+    details.push({ date: group[0].date, totalMin, rate, flightNo: firstFlight, dest, dutyId: group[0].dutyId,
+      out: dest === 'CMB' ? group[group.length-1].orig : dest });   // where they flew to, for the label
   });
 
   return { turnaroundCount, totalUSD, details };
@@ -2281,6 +2293,7 @@ function getAllFlights() {
 function renderFlightTable() {
   const flights = getAllFlights();
   updateCalcButtonState();
+  saveLastRoster();
   $('flightTableWrap').style.display = flights.length ? 'block' : 'none';
   const tbody = $('flightTableBody');
   tbody.innerHTML = '';
@@ -2625,7 +2638,7 @@ function calculateSalary() {
     const rate = dutyMin < TURNAROUND_THRESHOLD_MIN ? TURNAROUND_PAY_SHORT : TURNAROUND_PAY_LONG;
     turnaroundPay.turnaroundCount++;
     turnaroundPay.totalUSD += rate;
-    turnaroundPay.details.push({ date: f.date, totalMin: dutyMin, rate, flightNo: f.flightNo, dest: f.dest, dutyId: f.dutyId });
+    turnaroundPay.details.push({ date: f.date, totalMin: dutyMin, rate, flightNo: f.flightNo, dest: f.dest, dutyId: f.dutyId, out: f.dest === 'CMB' ? f.orig : f.dest });
   });
 
   const mealDeductions = calculateMealDeductions(mealCalcFlights);
@@ -2731,7 +2744,8 @@ function calculateSalary() {
 
   try { renderResults(state.lastCalculation); } catch(e) { console.error('[renderResults ERROR]', e.message, e.stack); }
   try { renderTierGauge(state.lastCalculation.flyingPay); } catch(e) { console.error('[renderTierGauge ERROR]', e.message); }
-  try { captureMonthToLogbook(flights); } catch(e) { console.error('[logbook capture ERROR]', e.message); }
+  // Reopening the app only shows the last result again; it is not a new entry.
+  if (!state.restoring) try { captureMonthToLogbook(flights); } catch(e) { console.error('[logbook capture ERROR]', e.message); }
 
   // Layover Allowance on Stats page — informational only, not part of take-home pay
   const laArea = $('layoverAllowanceArea');
@@ -2807,6 +2821,7 @@ function trow(label, value, sub, cls) {
 }
 
 function renderResults(c) {
+  if ($('basicWarn')) $('basicWarn').style.display = c.basicSalary > 0 ? 'none' : 'flex';
   const netEl = $('netSalaryDisplay');
   if (netEl) { netEl.textContent = fmtLKR(c.netBeforeOvernight); netEl.className = 'nh-amt live'; }
   if ($('netOvernightDisplay')) $('netOvernightDisplay').textContent = fmtLKR(c.overnightAllowanceLKR);
@@ -2867,7 +2882,7 @@ function renderResults(c) {
   if (c.turnaroundPay && c.turnaroundPay.details && c.turnaroundPay.details.length > 0) {
     c.turnaroundPay.details.forEach((d) => {
       html += `<div class="bk-row bk-sub-row" style="padding-left:20px;opacity:.85;">
-        <span class="bk-lbl" style="font-size:.72rem;">↳ ${d.flightNo || ''} ${d.dest ? '→ '+d.dest : ''}</span>
+        <span class="bk-lbl" style="font-size:.72rem;">↳ ${d.flightNo || ''} ${d.out ? '→ '+d.out : ''}</span>
         <span class="bk-val" style="font-size:.72rem;color:var(--green);">+ ${fmtUSD(d.rate)}</span>
       </div>`;
     });
@@ -2970,6 +2985,114 @@ FIXED_VALUE_IDS.forEach(id => {
 });
 loadFixedValues();
 
+// ---------- Remember the last roster ----------
+// Closing the app used to lose the roster and the dollar rate, so crew had to
+// upload the same PDF again just to look at their salary. The roster and its
+// monthly inputs are kept on this phone only, and worked out again on open.
+const LAST_ROSTER_KEY = 'sla_last_roster';
+// Monthly inputs that came back from storage and have not been retyped since.
+// They belong to the remembered roster's month: importRosterFile clears them
+// when a different month is uploaded, so last month's dollar rate can never
+// quietly price this month's flying.
+const _carriedInputs = new Set();
+MONTHLY_VALUE_IDS.forEach(id => $(id).addEventListener('input', () => {
+  _carriedInputs.delete(id);
+  saveLastRoster();
+}));
+
+function saveLastRoster() {
+  // While a saved month from History is on screen the inputs are that month's,
+  // not this roster's — hold off until the next Calculate or upload.
+  if (state.restoring || state.viewingHistory) return;
+  try {
+    if (!getAllFlights().length) { localStorage.removeItem(LAST_ROSTER_KEY); return; }
+    const inputs = {};
+    MONTHLY_VALUE_IDS.forEach(id => inputs[id] = $(id).value);
+    localStorage.setItem(LAST_ROSTER_KEY, JSON.stringify({
+      v: 1, month: state.rosterMonth || '', fileName: state.rosterFileName || '',
+      sectors: state.sectors, manualFlights: state.manualFlights,
+      nonFlightMarkers: state.nonFlightMarkers, warnings: state.warnings,
+      hasLeave: !!state.hasLeave, annualLeaveDays: state.annualLeaveDays || 0,
+      calculated: !!state.calculated, inputs
+    }));
+  } catch (e) {}   // full storage only costs the convenience, never the app
+}
+
+function showRestoredNote(on) {
+  const el = $('restoredNote');
+  if (!el) return;
+  const m = /^(\d{4})-(\d{2})$/.exec(state.rosterMonth || '');
+  const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  el.textContent = 'Your last roster' + (m ? ' · ' + MON[+m[2] - 1] + ' ' + m[1] : '');
+  el.style.display = on ? 'block' : 'none';
+}
+
+async function restoreLastRoster() {
+  const d = _readStore(LAST_ROSTER_KEY, null);
+  if (!d || d.v !== 1 || !Array.isArray(d.sectors) || !Array.isArray(d.manualFlights)) return;
+  if (!d.sectors.length && !d.manualFlights.length) return;
+  state.restoring = true;
+  try {
+    state.sectors = d.sectors; state.manualFlights = d.manualFlights;
+    state.nonFlightMarkers = d.nonFlightMarkers || []; state.warnings = d.warnings || [];
+    state.hasLeave = !!d.hasLeave; state.annualLeaveDays = d.annualLeaveDays || 0;
+    state.rosterMonth = d.month || ''; state.rosterFileName = d.fileName || '';
+    state.calculated = !!d.calculated;
+    if (d.month) $('monthYear').value = d.month;
+    MONTHLY_VALUE_IDS.forEach(id => {
+      if (d.inputs && d.inputs[id]) { $(id).value = d.inputs[id]; _carriedInputs.add(id); }
+    });
+    if (d.sectors.length) {
+      const err = state.warnings.length;
+      setUploadStatus(d.sectors.length + ' sectors' + (err ? ' &middot; ' + err + ' need review' : ' loaded'),
+        err ? 'err' : 'ok', escapeHtml(state.rosterFileName || 'Last roster'));
+    }
+    updateStatCards(); renderFlightTable(); renderWarnings(); updateCalcButtonState();
+    // Off while the licence check waits on the network, so anything the crew do
+    // meanwhile is saved as normal.
+    state.restoring = false;
+    const mine = state.sectors;
+    if (state.calculated && parseFloat($('dollarRate').value) > 0) {
+      const gate = await checkDeviceTrialGate();
+      // A roster shared into the app may have landed while that was checking.
+      if (gate.allowed && state.sectors === mine && !state.viewingHistory) {
+        state.restoring = true;
+        calculateSalary();
+        updateStatCards();
+        showRestoredNote(true);
+        goTo('page-home');
+      }
+    }
+  } catch (e) {
+    // Unreadable data must never stop the app opening: forget it, start clean.
+    console.error('[restore]', e.message);
+    try { localStorage.removeItem(LAST_ROSTER_KEY); } catch (_) {}
+    state.sectors = []; state.manualFlights = []; state.nonFlightMarkers = []; state.warnings = [];
+    state.calculated = false; state.rosterMonth = ''; $('monthYear').value = '';
+    MONTHLY_VALUE_IDS.forEach(id => $(id).value = ''); _carriedInputs.clear();
+    setUploadStatus('No roster loaded', '');
+    updateCalcButtonState();
+  } finally {
+    state.restoring = false;
+  }
+}
+document.addEventListener('DOMContentLoaded', restoreLastRoster);
+
+// Short message at the bottom of the screen that goes away by itself.
+let _toastTimer = null;
+function showToast(msg) {
+  let t = $('fpToast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'fpToast'; t.setAttribute('role', 'status');
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.classList.remove('on'), 4000);
+}
+
 // ---------- Reset ----------
 // Listener is in the new wiring section below
 
@@ -3050,6 +3173,8 @@ function renderHistoryPanel() {
       applyInputs(data.inputs);
       $('monthYear').value = k;
       state.lastCalculation = data.calculation;
+      state.viewingHistory = true;
+      showRestoredNote(false);
       renderResults(data.calculation);
       goTo('page-home');
     });
@@ -3254,7 +3379,7 @@ function renderLogbook() {
   $('logbookLongStays').innerHTML =
     `<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px;">
       <span style="font-family:var(--mono);font-size:1.7rem;color:var(--purple3);">${longStays.length}</span>
-      <span style="font-size:.75rem;color:var(--tx2);">long stay${longStays.length===1?'':'s'} of <span style="color:var(--tx3);">— (annual quota, TBC)</span></span>
+      <span style="font-size:.75rem;color:var(--tx2);">long stay${longStays.length===1?'':'s'}</span>
     </div>` +
     (longGroupKeys.length
       ? longGroupKeys.map(k => { const [st, n] = k.split('|'); return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--b0);font-size:.8rem;">
@@ -3420,7 +3545,9 @@ function updateCalcButtonState(){
   const dollarRate=parseFloat($('dollarRate').value)||0;
   const hasFlights=getAllFlights().length>0;
   const ready=dollarRate>0 && hasFlights;
-  btn.disabled=!ready;
+  // Stays tappable: tapping it early says what is missing (see the handler).
+  btn.classList.toggle('off',!ready);
+  btn.setAttribute('aria-disabled',String(!ready));
   btn.title=ready?'':(dollarRate<=0?'Enter a Dollar Rate first':'Upload a roster or add a flight first');
 }
 
@@ -3544,6 +3671,17 @@ async function importRosterFile(file, source){
     // Logbook auto-capture and the saved-month label do.
     const _detectedMonth = _rosterMonthToKey(result.identity && result.identity.rosterMonth);
     if (_detectedMonth) { $('monthYear').value = _detectedMonth; }
+    // Values remembered from a different month are not this month's — see
+    // _carriedInputs. Anything typed since opening the app is left alone.
+    if (_carriedInputs.size && (!_detectedMonth || _detectedMonth !== state.rosterMonth)) {
+      const _rateCleared = _carriedInputs.has('dollarRate');
+      _carriedInputs.forEach(id => { $(id).value = ''; });
+      _carriedInputs.clear();
+      if (_rateCleared) showToast('New month. Type the new USD Rate.');
+    }
+    state.rosterMonth = _detectedMonth || ''; state.rosterFileName = file.name || '';
+    state.calculated = false; state.viewingHistory = false;
+    showRestoredNote(false); clearResults();
 
     const n=result.sectors.length,err=result.warnings.length;
     if(err===0) setUploadStatus(n+' sectors loaded','ok',file.name);
@@ -3673,14 +3811,11 @@ $('rosterFile').addEventListener('change',async(e)=>{
   else run();
 })();
 
-// Reset
-$('btnReset').addEventListener('click',()=>{
-  if(!confirm('Reset roster and monthly inputs? Fixed earnings/deductions kept.')) return;
-  MONTHLY_VALUE_IDS.forEach(id=>$(id).value='');
-  state.sectors=[]; state.manualFlights=[]; state.warnings=[]; state.nonFlightMarkers=[]; state.hasLeave=false; state.annualLeaveDays=0;
-  setUploadStatus('No roster loaded','');
-  $('flightTableWrap').style.display='none';
-  $('parseWarnings').innerHTML='';
+// Blank the Result page. Used by Reset, and by an upload: otherwise the last
+// roster's salary stays on screen beside the new roster, and Save This Month
+// would file it under the new month.
+function clearResults(){
+  state.lastCalculation=null;
   $('resultsArea').innerHTML='<div class="empty-state">Run Calculate to see your full salary breakdown.</div>';
   if($('resultsStub')) $('resultsStub').innerHTML='<div style="text-align:center;color:var(--tx3);font-size:.68rem;font-family:var(--mono);padding:14px 0;">&middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot;</div>';
   const n=$('netSalaryDisplay'); if(n){n.textContent='LKR —';n.className='nh-amt';}
@@ -3694,6 +3829,21 @@ $('btnReset').addEventListener('click',()=>{
   if($('statLayovers')) $('statLayovers').textContent='0 L / 0 P';
   if($('fullBreakdownCard')) $('fullBreakdownCard').style.display='none';
   renderTierGauge({tier1Min:0,tier2Min:0,actingCMMin:0,overrideUsed:false,totalBlockMin:0});
+  if($('basicWarn')) $('basicWarn').style.display='none';
+}
+
+// Reset
+$('btnReset').addEventListener('click',()=>{
+  if(!confirm('Reset roster and monthly inputs? Fixed earnings/deductions kept.')) return;
+  MONTHLY_VALUE_IDS.forEach(id=>$(id).value='');
+  state.sectors=[]; state.manualFlights=[]; state.warnings=[]; state.nonFlightMarkers=[]; state.hasLeave=false; state.annualLeaveDays=0;
+  state.rosterMonth=''; state.rosterFileName=''; state.calculated=false; state.viewingHistory=false; _carriedInputs.clear();
+  try{ localStorage.removeItem(LAST_ROSTER_KEY); }catch(e){}
+  showRestoredNote(false);
+  setUploadStatus('No roster loaded','');
+  $('flightTableWrap').style.display='none';
+  $('parseWarnings').innerHTML='';
+  clearResults();
   updateCalcButtonState();
 });
 
@@ -3711,18 +3861,37 @@ $('dollarRate').addEventListener('input', updateCalcButtonState);
 updateCalcButtonState();
 
 $('btnCalculate').addEventListener('click', async ()=>{
+  const _noRate = !(parseFloat($('dollarRate').value) > 0), _noRoster = !getAllFlights().length;
+  if (_noRate || _noRoster) {
+    goTo('page-roster');
+    showToast(_noRate && _noRoster ? 'Type the USD Rate and upload your roster first.'
+      : _noRate ? 'Type the USD Rate first.' : 'Upload your roster first.');
+    const el = _noRate ? $('dollarRate') : $('uploadZone');
+    document.querySelectorAll('.need').forEach(x => x.classList.remove('need'));
+    el.classList.add('need'); setTimeout(() => el.classList.remove('need'), 4000);
+    if (_noRate) el.focus({ preventScroll: true });
+    return;
+  }
   try {
     if (typeof checkDeviceTrialGate === 'function') {
       const gate = await checkDeviceTrialGate();
       if (!gate.allowed) { alert(gate.message); return; }
     }
+    if ($('fpToast')) $('fpToast').classList.remove('on');
+    state.calculated = true; state.viewingHistory = false;
     calculateSalary();
     updateStatCards();
+    showRestoredNote(false);
     goTo('page-home');
   } catch(e) {
     console.error('[CALC ERROR]', e.message, e.stack);
     alert('Error: ' + e.message);
   }
+});
+
+$('btnAddBasic').addEventListener('click', () => {
+  goTo('page-inputs');
+  $('basicSalary').focus({ preventScroll: true }); $('basicSalary').select();
 });
 
 // History
