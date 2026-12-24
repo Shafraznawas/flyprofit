@@ -204,21 +204,62 @@ body{background:var(--bg);color:var(--tx1);font-family:var(--sans);display:flex;
 .btn-outline:active{transform:scale(.985);}
 
 /* TABLE */
-.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--b0);-webkit-overflow-scrolling:touch;margin-top:12px;}
 table.flights{width:100%;border-collapse:collapse;font-size:.7rem;font-family:var(--code);}
 table.flights th{background:var(--card2);color:var(--tx2);padding:9px 8px;text-align:left;font-size:.58rem;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--b0);}
 table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
-table.flights tr.warn-row td{background:rgba(245,158,11,.06)!important;}
-#flightSummaryLine{font-size:.66rem;color:var(--tx3);font-family:var(--mono);margin-top:8px;}
-.badge{padding:3px 7px;border-radius:5px;font-size:.58rem;font-weight:700;}
-.badge.turn{background:rgba(0,200,240,.1);color:var(--cyan);}
-.badge.layover{background:rgba(248,113,113,.1);color:var(--red);}
-.badge.combined{background:rgba(251,191,36,.12);color:var(--amber);}
-.badge.pass{background:rgba(74,222,128,.1);color:var(--green);}
-.badge.mutual{background:rgba(168,85,247,.15);color:var(--purple3);white-space:nowrap;}
-.badge.standby,.badge.off{background:rgba(255,255,255,.05);color:var(--tx3);}
-.detail-edit-btn{background:none;border:none;color:var(--purple3);font-size:.7rem;cursor:pointer;padding:4px 8px;border-radius:4px;min-height:36px;}
-.detail-del-btn{background:none;border:none;color:var(--red);font-size:.7rem;cursor:pointer;padding:4px 8px;border-radius:4px;min-height:36px;}
+#flightSummaryLine{display:flex;justify-content:space-between;gap:10px;padding:4px 6px 12px;font-size:.78rem;color:var(--tx2);}
+#flightSummaryLine b{font-size:.98rem;color:var(--tx1);}
+/* One card per trip. Native <details>, so opening works with no JS behind it. */
+.fc{background:var(--card);border:1px solid var(--b0);border-radius:16px;margin-bottom:9px;overflow:hidden;}
+.fc[open]{border-color:rgba(var(--accent-rgb),.55);}
+.fc.out summary{opacity:.55;}
+.fc summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:38px 1fr auto;column-gap:12px;align-items:center;padding:12px 14px;}
+.fc summary::-webkit-details-marker{display:none;}
+.fc-day{text-align:center;color:var(--tx3);}
+.fc-day b{display:block;font-size:1.1rem;line-height:1.1;color:var(--tx1);}
+.fc-day small{font-size:.6rem;font-weight:600;}
+.fc-mid{min-width:0;}
+.fc-route{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:1rem;font-weight:700;color:var(--tx1);}
+.fc-route svg{width:14px;height:14px;transform:rotate(90deg);color:var(--purple3);}
+.fc-nos{display:block;font-size:.7rem;color:var(--tx2);margin-top:2px;}
+.fc-end{text-align:right;}
+.fc-end b{display:block;font-size:.9rem;color:var(--tx1);margin-bottom:4px;}
+.fc-tag{display:inline-block;font-size:.62rem;font-weight:600;padding:2px 9px;border-radius:7px;background:var(--b0);color:var(--tx2);white-space:nowrap;}
+.fc-tag.lay{background:rgba(var(--accent-rgb),.16);color:var(--purple3);}
+.fc-tag.warn{background:rgba(245,158,11,.14);color:var(--amber);}
+.fc-tags{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+.fc-body{padding:0 14px 6px;}
+.fc-leg{border-top:1px solid var(--b0);padding:11px 0 7px;}
+.fc-times{display:flex;align-items:center;gap:8px;font-size:.74rem;color:var(--tx2);white-space:nowrap;}
+.fc-times b{color:var(--tx1);}
+.fc-times i{flex:1;height:1px;background:var(--b1);min-width:6px;}
+.fc-leg.off .fc-blk{text-decoration:line-through;color:var(--tx3);}
+.fc-act{display:flex;align-items:center;gap:8px;margin-top:7px;}
+.fc-act label{flex:1;display:flex;align-items:center;gap:9px;min-height:40px;font-size:.72rem;color:var(--tx1);cursor:pointer;}
+.flight-count-toggle{appearance:none;-webkit-appearance:none;flex-shrink:0;width:36px;height:21px;border-radius:11px;background:var(--tx3);position:relative;cursor:pointer;transition:background .15s;}
+.flight-count-toggle::after{content:"";position:absolute;left:3px;top:3px;width:15px;height:15px;border-radius:50%;background:#fff;transition:transform .15s;}
+.flight-count-toggle:checked{background:var(--purple);}
+.flight-count-toggle:checked::after{transform:translateX(15px);}
+.flight-count-toggle:disabled{opacity:.4;cursor:default;}
+.detail-edit-btn,.detail-del-btn{background:none;border:1px solid var(--b1);border-radius:9px;min-height:40px;padding:0 13px;font:600 .72rem var(--sans);color:var(--tx1);cursor:pointer;}
+.detail-del-btn{color:var(--red);}
+@media(max-width:340px){.tb-calc svg{display:none;}.tb-brand{overflow:hidden;}}
+/* Salary picture */
+.sp{padding:15px 16px;}
+.sp-title{display:flex;align-items:center;gap:9px;font-size:.9rem;font-weight:700;color:var(--tx1);margin-bottom:8px;}
+.sp-arrow{flex-shrink:0;border:7px solid transparent;border-top:0;border-bottom:11px solid var(--green);}
+.sp-arrow.down{border-bottom-color:var(--tx3);transform:rotate(180deg);}
+.sp-bar{display:flex;gap:2px;height:28px;margin:4px 0 9px;}
+.sp-bar div{min-width:3px;border-radius:4px;padding:0 7px;line-height:28px;font-size:.7rem;font-weight:700;overflow:hidden;}
+.sp-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.8rem;color:var(--tx1);padding:5px 0;}
+.sp-row b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.sp-row small{font-size:.68rem;color:var(--tx3);margin-left:8px;}
+.sp-row u{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:9px;}
+.sp-row.quiet,.sp-row.quiet b{font-size:.7rem;font-weight:400;color:var(--tx3);}
+.sp-row.sum,.sp-row.sum b{font-size:.88rem;font-weight:700;}
+.sp hr{border:0;border-top:1px solid var(--b0);margin:6px 0;}
+.sp-note{font-size:.68rem;color:var(--tx3);line-height:1.5;margin-top:4px;}
+.sp-note:only-child{margin:0;}
 .warning-box{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);border-radius:10px;padding:11px 13px;font-size:.74rem;color:var(--amber);margin-top:10px;}
 .error-box{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.2);border-radius:10px;padding:11px 13px;font-size:.74rem;color:var(--red);margin-top:10px;}
 
@@ -393,17 +434,8 @@ table.flights tr.warn-row td{background:rgba(245,158,11,.06)!important;}
       </div>
     </div>
     <div id="flightTableWrap" style="display:none;">
-      <div class="card">
-        <div class="card-body" style="padding:10px;">
-          <div class="tbl-wrap">
-            <table class="flights" id="flightTable">
-              <thead><tr><th>Date</th><th>Flight</th><th>Route</th><th>ATD</th><th>ATA</th><th>Block</th><th>Type</th><th>✓</th><th title="Untick a flight to leave it out of this month's pay">Count</th><th>Edit</th></tr></thead>
-              <tbody id="flightTableBody"></tbody>
-            </table>
-          </div>
-          <div id="flightSummaryLine"></div>
-        </div>
-      </div>
+      <div id="flightSummaryLine"></div>
+      <div id="flightCards"></div>
     </div>
     <div id="parseWarnings"></div>
   </div>
@@ -427,6 +459,8 @@ table.flights tr.warn-row td{background:rgba(245,158,11,.06)!important;}
       <div class="nh-tag" id="netSalaryTag">Upload your roster on the Roster tab, then tap Calculate</div>
     </div>
     <div class="warning-box basic-warn" id="basicWarn"><span>Your Basic Salary is empty, so this salary is too low.</span><button type="button" id="btnAddBasic">Add it</button></div>
+    <div class="card sp" id="salaryChange" style="display:none;"></div>
+    <div class="card sp" id="salaryParts" style="display:none;"></div>
     <div class="card" id="fullBreakdownCard" style="display:none;">
       <div class="card-head"><span class="card-ico">🧾</span><div><div class="card-title">Full Breakdown</div></div></div>
       <div class="card-body" id="resultsArea"></div>
@@ -2290,99 +2324,113 @@ function getAllFlights() {
   return [...state.sectors, ...state.manualFlights];
 }
 
+// Trips the crew have opened, kept so a re-render does not fold them away.
+const _openTrips = new WeakSet();
+
 function renderFlightTable() {
   const flights = getAllFlights();
   updateCalcButtonState();
   saveLastRoster();
   $('flightTableWrap').style.display = flights.length ? 'block' : 'none';
-  const tbody = $('flightTableBody');
-  tbody.innerHTML = '';
+  const list = $('flightCards');
 
   // Month-boundary + incomplete-trailing-duty indicators — purely visual here
   // (the actual exclusion happens in calculateSalary()) so the crew can see
   // up front why a flight isn't counted in this month's totals.
   const _boundarySeqIndices = findMonthBoundarySeqIndices(flights);
-  const _targetFlightsPreview = flights.filter(f => _countsTowardsPay(f, _boundarySeqIndices));
-  const _incompleteDutyId = findIncompleteTrailingDutyId(_targetFlightsPreview);
+  const counted = flights.filter(f => _countsTowardsPay(f, _boundarySeqIndices));
+  const _incompleteDutyId = findIncompleteTrailingDutyId(counted);
+  // Passengering on a layover earns no hourly pay (see calculateFlyingPay), so
+  // it is left out of every total here too.
+  const paidMin = f => _countsTowardsPay(f, _boundarySeqIndices)
+    && !(f.isPassengering && f.dutyType === 'Layover') ? (f.blockMinutes || 0) : 0;
 
+  // One card per duty. A flight added by hand has no duty until Calculate
+  // groups it, so until then it gets a card of its own.
+  const trips = new Map();
   flights.forEach((f, idx) => {
-    const tr = document.createElement('tr');
-    const hasIssue = !f.orig || !f.dest || !f.atd || !f.ata || f.blockMinutes === null;
-    if (hasIssue) tr.classList.add('warn-row');
-
-    const isBoundary = _boundarySeqIndices.has(f.seqIndex);
-    const isIncomplete = _incompleteDutyId != null && f.dutyId === _incompleteDutyId;
-    const counted = _countsTowardsPay(f, _boundarySeqIndices);
-    if (!counted) tr.style.opacity = '0.55';
-
-    const badgeClass = f.dutyType === 'Layover' ? 'layover' : f.dutyType === 'Combined' ? 'combined' : 'turn';
-    const passBadge = f.isPassengering ? ' <span class="badge pass">P</span>' : '';
-    const cmBadge = f.actingCM ? ` <span class="badge verified">${getRates().actingLabel||'CM'}</span>` : '';
-    // Both legs of a swap carry the flag, so both show it — the swap can be
-    // spotted in the list without opening Edit.
-    const mutualBadge = f.isMutualSwap
-      ? ` <span class="badge mutual" title="Mutual swap${f._mutualHoursDiffMin > 0 ? ' — extra hours paid at Tier 1 + $5 instead of Tier 2 when the month is over 75:00' : ''}">🔄${f._mutualHoursDiffMin > 0 ? ' +' + minutesToHHMM(f._mutualHoursDiffMin) : ''}</span>`
-      : '';
-    const boundaryBadge = isBoundary ? ' <span class="badge" title="Belongs to the adjacent month\'s roster — excluded from this month\'s pay">OTHER MONTH</span>' : '';
-    const incompleteBadge = (!isBoundary && isIncomplete) ? ' <span class="badge" title="Return leg not shown in this roster — its meal deduction can\'t be calculated. This outbound leg\'s meal deduction IS included; add the return leg\'s manually via next month\'s edit">RETURN PENDING</span>' : '';
-
-    tr.innerHTML = `
-      <td>${f.date || '-'}</td>
-      <td>${f.flightNo}${passBadge}${cmBadge}${mutualBadge}</td>
-      <td>${f.orig || '???'}-${f.dest || '???'}</td>
-      <td>${f.atd || '??:??'}</td>
-      <td>${f.ata || '??:??'}</td>
-      <td${counted ? '' : ' style="text-decoration:line-through;"'}>${minutesToHHMM(f.blockMinutes)}</td>
-      <td><span class="badge ${badgeClass}">${f.dutyType || '-'}</span>${boundaryBadge}${incompleteBadge}</td>
-      <td>${hasIssue ? '<span style="color:#c0392b;">&#9888;</span>' : '<span style="color:#0a6640;">&#10003;</span>'}</td>
-      <td style="text-align:center;">
-        <input type="checkbox" class="flight-count-toggle" data-idx="${idx}"
-               ${counted ? 'checked' : ''} ${isBoundary ? 'disabled' : ''}
-               title="${isBoundary
-                 ? 'This sector belongs to the other month\'s roster, so it is never counted here'
-                 : 'Untick to leave this flight out of this month\'s pay'}"
-               style="width:18px;height:18px;${isBoundary ? 'opacity:.4;' : 'cursor:pointer;'}">
-      </td>
-      <td>
-        <button class="detail-edit-btn" data-idx="${idx}">Edit</button>
-        <button class="detail-del-btn" data-idx="${idx}">Del</button>
-      </td>
-    `;
-    tbody.appendChild(tr);
+    const key = f.dutyId == null ? 'm' + idx : 'd' + f.dutyId;
+    if (!trips.has(key)) trips.set(key, []);
+    trips.get(key).push({ f, idx });
   });
+
+  const plane = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
+  const hasIssue = f => !f.orig || !f.dest || !f.atd || !f.ata || f.blockMinutes === null;
+
+  list.innerHTML = [...trips.values()].map(legs => {
+    const first = legs[0].f;
+    // CMB-KUL-CMB reads as CMB > KUL; anything longer lists every stop.
+    const stops = [first.orig || '???', ...legs.map(l => l.f.dest || '???')];
+    if (stops.length > 2 && stops[stops.length - 1] === stops[0]) stops.pop();
+    const day = /^(\d{1,2})([A-Za-z]{3})/.exec(first.date || '');
+    const anyCounted = legs.some(l => _countsTowardsPay(l.f, _boundarySeqIndices));
+    const issue = legs.some(l => hasIssue(l.f));
+
+    const tags = [];
+    if (issue) tags.push('<span class="fc-tag warn">Check times</span>');
+    if (legs.some(l => _boundarySeqIndices.has(l.f.seqIndex))) tags.push('<span class="fc-tag">Other month</span>');
+    else if (_incompleteDutyId != null && first.dutyId === _incompleteDutyId) tags.push('<span class="fc-tag">Return next month</span>');
+    if (legs.some(l => l.f.excluded && !_boundarySeqIndices.has(l.f.seqIndex))) tags.push('<span class="fc-tag warn">Left out</span>');
+    if (legs.some(l => l.f.isPassengering)) tags.push('<span class="fc-tag">Passenger</span>');
+    if (legs.some(l => l.f.actingCM)) tags.push(`<span class="fc-tag">Acting ${getRates().actingLabel || 'CM'}</span>`);
+    const sw = legs.find(l => l.f.isMutualSwap);
+    if (sw) tags.push(`<span class="fc-tag">Swap${sw.f._mutualHoursDiffMin > 0 ? ' +' + minutesToHHMM(sw.f._mutualHoursDiffMin) : ''}</span>`);
+
+    return `<details class="fc${anyCounted ? '' : ' out'}" data-first="${legs[0].idx}"${_openTrips.has(first) || issue ? ' open' : ''}>
+      <summary>
+        <span class="fc-day">${day ? `<b>${+day[1]}</b><small>${day[2].toUpperCase()}</small>` : `<small>${escapeHtml(first.date || '-')}</small>`}</span>
+        <span class="fc-mid">
+          <span class="fc-route">${stops.map(escapeHtml).join(plane)}</span>
+          <span class="fc-nos">${legs.map(l => escapeHtml(l.f.flightNo || '-')).join(' / ')}</span>
+        </span>
+        <span class="fc-end"><b>${minutesToHHMM(legs.reduce((s, l) => s + paidMin(l.f), 0))}</b><span class="fc-tag${first.dutyType === 'Layover' ? ' lay' : ''}">${escapeHtml(first.dutyType || '-')}</span></span>
+        ${tags.length ? `<span class="fc-tags">${tags.join('')}</span>` : ''}
+      </summary>
+      <div class="fc-body">${legs.map(({ f, idx }) => {
+        const other = _boundarySeqIndices.has(f.seqIndex);
+        const on = _countsTowardsPay(f, _boundarySeqIndices);
+        return `<div class="fc-leg${on ? '' : ' off'}">
+          <div class="fc-times"><b>${escapeHtml(f.flightNo || '-')}</b><span>${escapeHtml(f.orig || '???')} ${escapeHtml(f.atd || '??:??')}</span><i></i><span>${escapeHtml(f.dest || '???')} ${escapeHtml(f.ata || '??:??')}</span><b class="fc-blk">${minutesToHHMM(f.blockMinutes)}</b></div>
+          <div class="fc-act">
+            <label><input type="checkbox" class="flight-count-toggle" data-idx="${idx}"${on ? ' checked' : ''}${other ? ' disabled' : ''}>${other ? 'Paid in the other month' : 'Count in salary'}</label>
+            <button type="button" class="detail-edit-btn" data-idx="${idx}">Edit</button>
+            <button type="button" class="detail-del-btn" data-idx="${idx}">Delete</button>
+          </div>
+        </div>`;
+      }).join('')}</div>
+    </details>`;
+  }).join('');
 
   // Summarise what's actually being PAID, not what was parsed — a total that
   // still counted unticked sectors would contradict the money below it.
-  const counted = flights.filter(f => _countsTowardsPay(f, _boundarySeqIndices));
-  // Passengering on a layover earns no hourly pay (see calculateFlyingPay), so
-  // it is left out here too — this total should equal the roster's own BLH.
-  const totalBlock = counted.reduce((s,f) =>
-    s + ((f.isPassengering && f.dutyType === 'Layover') ? 0 : (f.blockMinutes||0)), 0);
-  const turnCount = counted.filter(f => f.dutyType === 'Turn').length;
-  const layoverCount = counted.filter(f => f.dutyType === 'Layover').length;
-  const passCount = counted.filter(f => f.isPassengering).length;
-  const leftOut = flights.filter(f => f.excluded && !_boundarySeqIndices.has(f.seqIndex)).length;
-  $('flightSummaryLine').textContent =
-    `Counted sectors: ${counted.length} | Block hours counted: ${minutesToHHMM(totalBlock)} | Turn legs: ${turnCount} | Layover legs: ${layoverCount} | Passengering: ${passCount}`
-    + (leftOut ? ` | Left out by you: ${leftOut}` : '');
+  const duties = (...types) => new Set(counted.filter(f => types.includes(f.dutyType)).map(f => f.dutyId)).size;
+  const n = (count, word) => `<span><b>${count}</b> ${word}${count === 1 ? '' : 's'}</span>`;
+  $('flightSummaryLine').innerHTML =
+    `<span><b>${minutesToHHMM(counted.reduce((s, f) => s + paidMin(f), 0))}</b> hours</span>`
+    + n(duties('Turn', 'Combined'), 'turn') + n(duties('Layover'), 'layover');
 
-  tbody.querySelectorAll('.flight-count-toggle').forEach(box => {
+  list.querySelectorAll('details.fc').forEach(d => {
+    d.addEventListener('toggle', () => {
+      const f = flights[parseInt(d.dataset.first)];
+      if (f) _openTrips[d.open ? 'add' : 'delete'](f);
+    });
+  });
+  list.querySelectorAll('.flight-count-toggle').forEach(box => {
     box.addEventListener('change', () => {
       const f = getAllFlights()[parseInt(box.dataset.idx)];
       if (!f) return;
       f.excluded = !box.checked;
-      // Re-render rather than patch this one row: unticking can change the
-      // RETURN PENDING badge on a different row (the trailing open duty moves),
-      // and it always changes the summary totals.
+      // Re-render rather than patch this one card: unticking can change the
+      // "Return next month" tag on a different trip (the trailing open duty
+      // moves), and it always changes the totals.
       renderFlightTable();
       updateStatCards();
     });
   });
-
-  tbody.querySelectorAll('.detail-edit-btn').forEach(btn => {
+  list.querySelectorAll('.detail-edit-btn').forEach(btn => {
     btn.addEventListener('click', () => openEditFlight(parseInt(btn.dataset.idx)));
   });
-  tbody.querySelectorAll('.detail-del-btn').forEach(btn => {
+  list.querySelectorAll('.detail-del-btn').forEach(btn => {
     btn.addEventListener('click', () => deleteFlight(parseInt(btn.dataset.idx)));
   });
 }
@@ -2820,13 +2868,79 @@ function trow(label, value, sub, cls) {
   return `<div class="t-row${cls?' '+cls:''}"><span class="t-lbl">${label}${sub?`<span class="t-sub-lbl">${sub}</span>`:''}</span><span class="t-val">${value}</span></div>`;
 }
 
+// ---------- Salary picture (Result page) ----------
+// Both cards only re-arrange figures calculateSalary already worked out.
+// Tax is kept to one small grey line on purpose; the Full Breakdown below
+// still itemises it.
+function renderSalaryPicture(c) {
+  const fixed = c => (c.basicSalary || 0) + (c.premiumAllowance || 0) + (c.crge || 0) + (c.extraEarning || 0) + (c.annualLeavePayLKR || 0);
+  const num = v => Math.round(Math.abs(v)).toLocaleString('en-LK');
+  const line = (label, value, cls = '', dot = '') =>
+    `<div class="sp-row ${cls}"><span>${dot ? `<u style="background:${dot}"></u>` : ''}${label}</span><b>${value}</b></div>`;
+
+  // Where the salary comes from
+  const parts = [
+    { name: 'Flying pay, after meals', v: (c.flyingPayLKR || 0) - (c.mealDeductionsLKR || 0), bg: 'var(--purple)', ink: '#fff' },
+    { name: c.annualLeavePayLKR > 0 ? 'Basic, fixed and leave pay' : 'Basic and fixed pay', v: fixed(c), bg: '#0d9488', ink: '#0b0b0b' },
+    { name: 'Turnarounds', v: c.turnaroundPayLKR || 0, bg: '#d97706', ink: '#0b0b0b' }
+  ].filter(p => Math.round(p.v) !== 0);
+  const total = parts.reduce((s, p) => s + Math.max(p.v, 0), 0);
+  $('salaryParts').innerHTML = !total ? '' :
+    `<div class="sp-title">Where your salary comes from</div>
+     <div class="sp-bar" aria-hidden="true">${parts.filter(p => p.v > 0).map(p => {
+       const pct = p.v / total * 100;
+       return `<div style="flex:${pct} 0 0;background:${p.bg};color:${p.ink}" title="${p.name}: ${num(p.v)}">${pct >= 9 ? Math.round(pct) + '%' : ''}</div>`;
+     }).join('')}</div>`
+    + parts.map(p => line(p.name, (p.v < 0 ? '− ' : '') + num(p.v), '', p.bg)).join('')
+    + '<hr>' + line('Tax and deductions', '− ' + num(c.totalDeductions), 'quiet')
+    + line('Take-home', num(c.netBeforeOvernight), 'sum');
+  $('salaryParts').style.display = total ? 'block' : 'none';
+
+  // What changed since the last saved month
+  const box = $('salaryChange');
+  const month = $('monthYear').value;
+  const saved = _readStore('sla_salary_history', {});
+  const prevKey = /^\d{4}-\d{2}$/.test(month)
+    ? Object.keys(saved).filter(k => /^\d{4}-\d{2}$/.test(k) && k < month && saved[k] && saved[k].calculation).sort().pop() : null;
+  box.style.display = 'block';
+  if (!prevKey) {
+    box.innerHTML = '<div class="sp-note">Tap “Save This Month” below. Next month you will see here what changed.</div>';
+    return;
+  }
+  const p = saved[prevKey].calculation;
+  const [y, m] = prevKey.split('-').map(Number);
+  const isLast = (m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`) === month;
+  const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const than = isLast ? 'last month' : `${MON[m - 1]} ${y}`;
+
+  const diff = c.netBeforeOvernight - p.netBeforeOvernight;
+  const mins = x => x.flyingPay ? (x.blockOverrideMin || x.flyingPay.totalBlockMin || 0) : 0;
+  const dMin = mins(c) - mins(p);
+  const turns = x => (x.turnaroundPay && x.turnaroundPay.turnaroundCount) || 0;
+  const dTurn = turns(c) - turns(p);
+  const dMeal = (p.mealDeductionsLKR || 0) - (c.mealDeductionsLKR || 0);
+  const rows = [
+    ['Flying', (c.flyingPayLKR || 0) - (p.flyingPayLKR || 0), dMin ? `${minutesToHHMM(Math.abs(dMin))} ${dMin > 0 ? 'more' : 'fewer'} hours` : ''],
+    ['Turnarounds', (c.turnaroundPayLKR || 0) - (p.turnaroundPayLKR || 0), dTurn ? `${Math.abs(dTurn)} ${dTurn > 0 ? 'more' : 'fewer'}` : ''],
+    ['Meals', dMeal, dMeal > 0 ? 'less taken off' : 'more taken off'],
+    ['Basic, fixed and leave', fixed(c) - fixed(p), '']
+  ].filter(r => Math.abs(r[1]) >= 1);
+  const rateMoved = p.dollarRate && Math.abs(c.dollarRate - p.dollarRate) >= 0.01;
+  box.innerHTML =
+    `<div class="sp-title">${Math.abs(diff) < 1 ? `Same as ${than}`
+      : `<span class="sp-arrow${diff < 0 ? ' down' : ''}" aria-hidden="true"></span>LKR ${num(diff)} ${diff > 0 ? 'more' : 'less'} than ${than}`}</div>`
+    + rows.map(r => line(`${r[0]}${r[2] ? `<small>${r[2]}</small>` : ''}`, (r[1] > 0 ? '+ ' : '− ') + num(r[1]))).join('')
+    + `<div class="sp-note">${rateMoved ? `USD Rate was ${p.dollarRate}, now ${c.dollarRate}. ` : ''}Total is after tax and deductions.</div>`;
+}
+
 function renderResults(c) {
+  try { renderSalaryPicture(c); } catch (e) { console.error('[picture]', e.message); }
   if ($('basicWarn')) $('basicWarn').style.display = c.basicSalary > 0 ? 'none' : 'flex';
   const netEl = $('netSalaryDisplay');
   if (netEl) { netEl.textContent = fmtLKR(c.netBeforeOvernight); netEl.className = 'nh-amt live'; }
   if ($('netOvernightDisplay')) $('netOvernightDisplay').textContent = fmtLKR(c.overnightAllowanceLKR);
   if ($('netSalarySplit')) $('netSalarySplit').innerHTML = `Total: <b>${fmtLKR(c.finalNet)}</b> &nbsp;·&nbsp; paid as 2 separate deposits`;
-  if ($('netSalaryTag')) $('netSalaryTag').textContent = `Rate: ${c.dollarRate} | ${c.apit.slabUsed}`;
+  if ($('netSalaryTag')) $('netSalaryTag').textContent = `USD Rate: ${c.dollarRate}`;
   if ($('ticketMonth')) $('ticketMonth').textContent = $('monthYear').value || '';
   if ($('statNet')) $('statNet').textContent = fmtLKR(c.finalNet);
 
@@ -3644,8 +3758,10 @@ function updateStatCards(){
   // cards don't quietly report hours the salary below them never paid for.
   const _boundary=findMonthBoundarySeqIndices(all);
   const flights=all.filter(f=>_countsTowardsPay(f,_boundary));
-  const totalBlock=flights.reduce((s,f)=>s+(f.blockMinutes||0),0);
-  const turns=[...new Set(flights.filter(f=>f.dutyType==='Turn').map(f=>f.dutyId))].length;
+  // Same rules as the trip cards: passengering on a layover earns no hours, and
+  // a turn that Calculate marks 'Combined' is still a turn (it is paid as one).
+  const totalBlock=flights.reduce((s,f)=>s+(f.isPassengering&&f.dutyType==='Layover'?0:(f.blockMinutes||0)),0);
+  const turns=[...new Set(flights.filter(f=>f.dutyType==='Turn'||f.dutyType==='Combined').map(f=>f.dutyId))].length;
   const layovers=[...new Set(flights.filter(f=>f.dutyType==='Layover').map(f=>f.dutyId))].length;
   const pass=flights.filter(f=>f.isPassengering).length;
   if($('statBlock')) $('statBlock').textContent=minutesToHHMM(totalBlock);
@@ -3890,6 +4006,7 @@ function clearResults(){
   if($('fullBreakdownCard')) $('fullBreakdownCard').style.display='none';
   renderTierGauge({tier1Min:0,tier2Min:0,actingCMMin:0,overrideUsed:false,totalBlockMin:0});
   if($('basicWarn')) $('basicWarn').style.display='none';
+  ['salaryChange','salaryParts'].forEach(id=>{ $(id).style.display='none'; $(id).innerHTML=''; });
 }
 
 // Reset
