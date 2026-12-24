@@ -343,7 +343,7 @@ table.flights tr.warn-row td{background:rgba(245,158,11,.06)!important;}
           <div class="field">
             <label>USD Rate (LKR)</label>
             <input type="number" id="dollarRate" step="0.01" placeholder="e.g. 318.56">
-            <div class="hint">Changes monthly</div>
+            <div class="hint" id="rateHint">Changes monthly</div>
           </div>
           <div class="field">
             <label>Sales Commission (LKR)</label>
@@ -2997,6 +2997,7 @@ const LAST_ROSTER_KEY = 'sla_last_roster';
 const _carriedInputs = new Set();
 MONTHLY_VALUE_IDS.forEach(id => $(id).addEventListener('input', () => {
   _carriedInputs.delete(id);
+  if (id === 'dollarRate') setRateAuto(false);
   saveLastRoster();
 }));
 
@@ -3013,7 +3014,7 @@ function saveLastRoster() {
       sectors: state.sectors, manualFlights: state.manualFlights,
       nonFlightMarkers: state.nonFlightMarkers, warnings: state.warnings,
       hasLeave: !!state.hasLeave, annualLeaveDays: state.annualLeaveDays || 0,
-      calculated: !!state.calculated, inputs
+      calculated: !!state.calculated, rateAuto: !!state.rateAuto, inputs
     }));
   } catch (e) {}   // full storage only costs the convenience, never the app
 }
@@ -3042,6 +3043,8 @@ async function restoreLastRoster() {
     MONTHLY_VALUE_IDS.forEach(id => {
       if (d.inputs && d.inputs[id]) { $(id).value = d.inputs[id]; _carriedInputs.add(id); }
     });
+    setRateAuto(!!d.rateAuto);
+    applyMonthRate();
     if (d.sectors.length) {
       const err = state.warnings.length;
       setUploadStatus(d.sectors.length + ' sectors' + (err ? ' &middot; ' + err + ' need review' : ' loaded'),
@@ -3069,14 +3072,66 @@ async function restoreLastRoster() {
     try { localStorage.removeItem(LAST_ROSTER_KEY); } catch (_) {}
     state.sectors = []; state.manualFlights = []; state.nonFlightMarkers = []; state.warnings = [];
     state.calculated = false; state.rosterMonth = ''; $('monthYear').value = '';
-    MONTHLY_VALUE_IDS.forEach(id => $(id).value = ''); _carriedInputs.clear();
+    MONTHLY_VALUE_IDS.forEach(id => $(id).value = ''); _carriedInputs.clear(); setRateAuto(false);
     setUploadStatus('No roster loaded', '');
     updateCalcButtonState();
   } finally {
     state.restoring = false;
   }
 }
-document.addEventListener('DOMContentLoaded', restoreLastRoster);
+document.addEventListener('DOMContentLoaded', () => { restoreLastRoster(); fetchMonthRates(); });
+
+// ---------- Shared dollar rate ----------
+// The owner types one rate per roster month in the Sheet and every phone
+// fills it in. One way only: this asks for the list of rates and sends
+// nothing about the crew member, their roster or their salary.
+const RATES_KEY = 'sla_month_rates';
+
+function setRateAuto(on) {
+  state.rateAuto = !!on;
+  const h = $('rateHint');
+  if (h) h.textContent = on ? 'Filled in for this month' : 'Changes monthly';
+}
+
+// Fills the USD Rate for the loaded roster's month. Never replaces a rate the
+// crew typed themselves. Returns true when the field holds the shared rate.
+function applyMonthRate() {
+  if (state.viewingHistory || !state.rosterMonth) return false;
+  const el = $('dollarRate');
+  if (el.value && !state.rateAuto) return false;
+  const rate = Number(_readStore(RATES_KEY, {})[state.rosterMonth]);
+  if (!(rate >= 100 && rate <= 1000)) return false;
+  const changed = parseFloat(el.value) !== rate;
+  el.value = rate;
+  _carriedInputs.add('dollarRate');   // belongs to this month, like a remembered rate
+  setRateAuto(true);
+  if (changed) {
+    updateCalcButtonState();
+    // Owner corrected the rate while a result was on screen: keep them in step.
+    if (state.calculated && state.lastCalculation && !state.restoring) {
+      calculateSalary();
+      showToast('USD Rate updated to ' + rate + '.');
+    }
+    saveLastRoster();
+  }
+  return true;
+}
+
+function fetchMonthRates() {
+  return fetch(PING_URL + '?rates=1')
+    .then(r => r.json())
+    .then(d => {
+      if (!d || !d.rates || typeof d.rates !== 'object') return;   // older Sheet script
+      const clean = {};
+      Object.keys(d.rates).forEach(k => {
+        const v = Number(d.rates[k]);
+        if (/^\d{4}-\d{2}$/.test(k) && v >= 100 && v <= 1000) clean[k] = v;
+      });
+      localStorage.setItem(RATES_KEY, JSON.stringify(clean));
+      applyMonthRate();
+    })
+    .catch(() => {});   // offline: the last known rates still work
+}
 
 // Short message at the bottom of the screen that goes away by itself.
 let _toastTimer = null;
@@ -3173,7 +3228,7 @@ function renderHistoryPanel() {
       applyInputs(data.inputs);
       $('monthYear').value = k;
       state.lastCalculation = data.calculation;
-      state.viewingHistory = true;
+      state.viewingHistory = true; setRateAuto(false);
       showRestoredNote(false);
       renderResults(data.calculation);
       goTo('page-home');
@@ -3673,15 +3728,20 @@ async function importRosterFile(file, source){
     if (_detectedMonth) { $('monthYear').value = _detectedMonth; }
     // Values remembered from a different month are not this month's — see
     // _carriedInputs. Anything typed since opening the app is left alone.
+    let _rateCleared = false;
     if (_carriedInputs.size && (!_detectedMonth || _detectedMonth !== state.rosterMonth)) {
-      const _rateCleared = _carriedInputs.has('dollarRate');
+      _rateCleared = _carriedInputs.has('dollarRate');
       _carriedInputs.forEach(id => { $(id).value = ''; });
       _carriedInputs.clear();
-      if (_rateCleared) showToast('New month. Type the new USD Rate.');
+      if (_rateCleared) setRateAuto(false);
     }
     state.rosterMonth = _detectedMonth || ''; state.rosterFileName = file.name || '';
     state.calculated = false; state.viewingHistory = false;
     showRestoredNote(false); clearResults();
+    if (!applyMonthRate()) {
+      if (_rateCleared) showToast('New month. Type the new USD Rate.');
+      fetchMonthRates();   // the owner may have added it since the app was opened
+    }
 
     const n=result.sectors.length,err=result.warnings.length;
     if(err===0) setUploadStatus(n+' sectors loaded','ok',file.name);
@@ -3837,7 +3897,7 @@ $('btnReset').addEventListener('click',()=>{
   if(!confirm('Reset roster and monthly inputs? Fixed earnings/deductions kept.')) return;
   MONTHLY_VALUE_IDS.forEach(id=>$(id).value='');
   state.sectors=[]; state.manualFlights=[]; state.warnings=[]; state.nonFlightMarkers=[]; state.hasLeave=false; state.annualLeaveDays=0;
-  state.rosterMonth=''; state.rosterFileName=''; state.calculated=false; state.viewingHistory=false; _carriedInputs.clear();
+  state.rosterMonth=''; state.rosterFileName=''; state.calculated=false; state.viewingHistory=false; _carriedInputs.clear(); setRateAuto(false);
   try{ localStorage.removeItem(LAST_ROSTER_KEY); }catch(e){}
   showRestoredNote(false);
   setUploadStatus('No roster loaded','');
