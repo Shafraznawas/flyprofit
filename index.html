@@ -2547,6 +2547,13 @@ function renderLastSalary(c) {
   const el = $('lastSalary');
   el.style.display = c ? 'flex' : 'none';
   if (!c) { el.innerHTML = ''; return; }
+  // Once the salary is up here, the upload box is for the next roster, so it
+  // must not still look filled.
+  if (getAllFlights().length) {
+    setUploadStatus('', '');
+    $('uploadStatus').style.display = 'none';
+    $('uzTitle').textContent = 'Tap to upload new roster';
+  }
   const s = salaryMonth(shownMonth());
   el.innerHTML = `<span><small>${s ? MONTH_NAMES[s.m - 1] + ' salary' : 'Your salary'}</small><b>LKR ${money(num0(takeHome(c)))}</b><small>Tap to see details</small></span>${uiIcon('next')}`;
 }
@@ -3872,6 +3879,7 @@ function updateCalcButtonState(){
 function setUploadStatus(text,cls,fileName){
   const el=$('uploadStatus');
   if(el){
+    el.style.display='';
     el.innerHTML='<span class="dot"></span>'+text;
     el.className='sdot'+(cls?' '+cls:'');
   }
