@@ -3471,6 +3471,12 @@ async function restoreBackup(file) {
 // owner's Staff No. The Sheet script checks that again from its own Devices
 // tab, because anything decided in this public file can be got around.
 const OWNER_STAFF_NO = '17401';
+function showOwnerRate(saved) {
+  const key = $('ownMonth').value, s = salaryMonth(key);
+  const r = saved || _readStore(RATES_KEY, {})[key];
+  $('ownNow').textContent = 'For ' + MONTH_NAMES[s.rosterM - 1] + ' roster, ' + MONTH_NAMES[s.m - 1] + ' salary. ' + (r ? 'Crew have now: ' + r : 'Not set yet.');
+}
+
 function openOwnerPage() {
   if (!_sameStaffNo(localStorage.getItem('sla_registered_staff_no'), OWNER_STAFF_NO)) return;
   const sel = $('ownMonth');
@@ -3479,15 +3485,11 @@ function openOwnerPage() {
     const d = new Date(now.getFullYear(), now.getMonth() - back, 1);
     const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
     const s = salaryMonth(key);
-    // The salary being paid now comes from last month's roster.
-    return `<option value="${key}"${back === 1 ? ' selected' : ''}>${MONTH_NAMES[s.m - 1]} salary (${MONTH_NAMES[s.rosterM - 1].slice(0, 3)} roster)</option>`;
+    // The company gives each month's rate at the start of that month.
+    return `<option value="${key}">${MONTH_NAMES[s.rosterM - 1]} rate</option>`;
   }).join('');
-  const show = () => {
-    const r = _readStore(RATES_KEY, {})[sel.value];
-    $('ownNow').textContent = r ? 'Crew have now: ' + r : 'Not set yet for this month.';
-  };
-  sel.onchange = show;
-  show();
+  sel.onchange = () => showOwnerRate();
+  showOwnerRate();
   $('ownRate').value = ''; $('ownMsg').textContent = '';
   $('owner-overlay').style.display = 'flex';
 }
@@ -3504,7 +3506,7 @@ async function saveOwnerRate() {
       say('Saved. Crew get it when they open the app.', true);
       $('ownRate').value = '';
       await fetchMonthRates();
-      $('ownNow').textContent = 'Crew have now: ' + rate;
+      showOwnerRate(rate);
     } else say((d && d.error) || 'Not saved. Please try again.');
   } catch (e) {
     say('Not saved. Check your internet. If it stays, the Sheet script needs the new version.');
