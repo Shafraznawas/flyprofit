@@ -3983,7 +3983,7 @@ async function importRosterFile(file, source){
       if (_rateCleared) setRateAuto(false);
     }
     const _reg = localStorage.getItem('sla_registered_staff_no');
-    state.rosterOwn = _sameCrewDigits(_rid.staffNo, _reg);
+    state.rosterOwn = !_rid.staffNo || !_reg || _sameStaffNo(_rid.staffNo, _reg);
     state.rosterMonth = _detectedMonth || ''; state.rosterFileName = file.name || '';
     state.calculated = false; state.viewingHistory = false;
     clearResults();
@@ -5007,13 +5007,14 @@ async function _checkRosterOwner(identity) {
   if (!await showConfirm(`This roster is for ${who}. Is this you?`)) {
     return 'This is another crew member\'s roster. Please upload your own.';
   }
-  // Ask the server BEFORE saving. Taking on a number whose trial is over would
-  // lock this phone, and a wrong Yes must never do that.
+  // Ask the server BEFORE saving. Taking on a number whose trial is over locks
+  // the phone, so that only happens when the person says they want to pay.
   await Promise.race([checkStaffTrial(identity.staffNo, identity.staffName), new Promise(r => setTimeout(r, 8000))]);
   let v = null;
   try { v = JSON.parse(localStorage.getItem('sla_staff_trial_verdicts') || '{}')[identity.staffNo]; } catch (e) {}
-  if (v && !v.licensed && v.daysSince >= (v.trialDays || OLD_TRIAL_DAYS)) {
-    return `The free trial for Staff No ${identity.staffNo} has ended. Activate FlyProfit to continue.`;
+  const ended = v && !v.licensed && v.daysSince >= (v.trialDays || OLD_TRIAL_DAYS);
+  if (ended && !await showConfirm(`The free trial for Staff No ${identity.staffNo} has ended. Do you want to pay now?`)) {
+    return `The free trial for Staff No ${identity.staffNo} has ended.`;
   }
   localStorage.setItem('sla_registered_staff_no', identity.staffNo);
   localStorage.setItem('sla_registered_name', identity.staffName || '');
@@ -5022,6 +5023,11 @@ async function _checkRosterOwner(identity) {
   // If "Yes" was tapped by mistake it would shorten a colleague's free trial.
   // This phone's own day count is kept locally and does not start over.
   if (saved) localStorage.setItem('sla_staff_no_changed', '1');
+  if (ended) {
+    if (window._slaHandleServerTrialCheck) window._slaHandleServerTrialCheck(v.daysSince, v.trialDays);   // the pay screen
+    else location.reload();
+    return `Pay once for Staff No ${identity.staffNo}, then upload this roster again.`;
+  }
   return null;
 }
 // Digits only, so someone who typed 16203 is never locked out of their own
@@ -5033,13 +5039,17 @@ function _sameCrewDigits(a, b) {
 async function registerAndCheckRosterIdentity(identity, durationsPayload) {
   const hasStaffNo = !!(identity && identity.staffNo);
 
-  // Before anything is saved or sent: a refused roster must not start that
-  // crew member's free trial on the Sheet. A restricted phone is never asked.
+  // Asked before the first save below, so a colleague's number is never taken
+  // on by accident. A restricted phone is never asked.
+  const hadStaffNo = !!localStorage.getItem('sla_registered_staff_no');
+  let refused = null;
   if (hasStaffNo) {
     let r = null;
     try { r = JSON.parse(localStorage.getItem('sla_restriction_status') || 'null'); } catch (e) {}
-    const refused = r && r.restricted ? null : await _checkRosterOwner(identity);
-    if (refused) return { allowed: false, message: refused };
+    if (!(r && r.restricted)) refused = await _checkRosterOwner(identity);
+    // With no number of its own yet, the Sheet would tie this phone to the
+    // colleague for good, so that one upload is not sent.
+    if (refused && !hadStaffNo) return { allowed: false, message: refused };
   }
 
   if (hasStaffNo && !localStorage.getItem('sla_registered_staff_no')) {
@@ -5057,6 +5067,9 @@ async function registerAndCheckRosterIdentity(identity, durationsPayload) {
   }
   if (durationsPayload) qs.push('durations=' + encodeURIComponent(durationsPayload));
   fetch(PING_URL + '?' + qs.join('&'), { mode: 'no-cors' }).catch(() => {});
+
+  // Logged first, refused after: the owner follows up on blocked attempts.
+  if (refused) return { allowed: false, message: refused };
 
   if (!hasStaffNo) return { allowed: true }; // couldn't detect one — never block on uncertainty
 
@@ -5086,7 +5099,7 @@ async function registerAndCheckRosterIdentity(identity, durationsPayload) {
   // the owner's own whitelisted one) becomes a free pass for testing/
   // processing someone else's expired roster, since those local flags say
   // nothing about the uploaded identity's own license status.
-  const isOwnIdentity = _sameCrewDigits(identity.staffNo, lockedStaffNo);
+  const isOwnIdentity = _sameStaffNo(identity.staffNo, lockedStaffNo);
   const deviceExempt = (isOwnIdentity && localStorage.getItem('sla_licensed') === '1')
     || (isOwnIdentity && localStorage.getItem('sla_owner_whitelisted') === '1');
   if (!deviceExempt) {
@@ -5560,11 +5573,11 @@ document.body.appendChild(ov);
         ? 'Saved. Not confirmed yet for this Staff No — if you have already paid, wait for the owner to confirm. Otherwise follow Steps 2–4 below.'
         : 'Could not reach the server — check your internet and try again.';
 
-      // When the overlay was built there was no Staff No, so its payment
-      // reference and WhatsApp message still read "[Your Staff No]". Now that
-      // one is saved, rebuild the screen so every step shows it, then put the
+      // The payment reference and WhatsApp message were built with the number
+      // saved before (or none). If a different one was typed, they would send
+      // the payment in under the wrong person, so rebuild the screen so every step shows it, then put the
       // message back on the fresh copy.
-      if (!regStaff) {
+      if (regStaff !== typed) {
         ov.remove();
         document.body.style.overflow = '';
         showLock();
