@@ -3955,6 +3955,16 @@ function updateStatCards(){
 // the Android share-target bootstrap both call this, so PDF parsing, the
 // identity/trial check and all rendering stay in exactly one place.
 // Returns true only when a roster was actually imported.
+// No Calculate to find after an upload. Without this month's rate the crew are
+// left on the rate box instead.
+async function showSalaryAfterUpload() {
+  const mine = state.sectors, hasRate = () => parseFloat($('dollarRate').value) > 0;
+  if (!hasRate()) await fetchMonthRates();   // the owner may have just added it
+  if (state.sectors !== mine || state.calculated) return;
+  if (hasRate()) $('btnCalculate').click();
+  else showToast('Type the USD Rate, then tap Calculate.');
+}
+
 async function importRosterFile(file, source){
   const fromShare = source === 'share';
   const INVALID_MSG = "This doesn't look like a roster. Upload the original PDF from the Crew Web Portal.";
@@ -4040,6 +4050,8 @@ async function importRosterFile(file, source){
     if(err===0) setUploadStatus(n+' sectors loaded','ok',file.name);
     else setUploadStatus(n+' sectors &middot; '+err+' need review','err',file.name);
     updateStatCards(); renderFlightTable(); renderWarnings(); updateCalcButtonState();
+    // Lines to review stay in front of the crew: the salary could be wrong.
+    if(err===0) showSalaryAfterUpload();
     return true;
   }catch(err){
     // pdf.js throws here on an unreadable/non-PDF file, so a shared file that
