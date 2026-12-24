@@ -242,6 +242,9 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
 .nh-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
 .nh-title{font-size:1.12rem;font-weight:700;color:var(--tx1);}
 .nh-from{font-size:.74rem;color:var(--tx2);margin-top:2px;}
+.last-sal{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-bottom:var(--sp5);padding:var(--sp5);text-align:left;font-family:var(--sans);color:var(--tx1);cursor:pointer;border:1px solid rgba(var(--accent-rgb),.3);border-radius:var(--r-lg);background:rgba(var(--accent-rgb),.09);}
+.last-sal small{display:block;font-size:.75rem;color:var(--tx2);}
+.last-sal b{display:block;font-size:1.6rem;margin:2px 0;}
 .net-hero .nh-amt{margin-top:10px;font-size:clamp(1.7rem,10vw,2.6rem);white-space:nowrap;}
 .nh-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.74rem;color:var(--tx2);margin-top:6px;}
 .est{flex-shrink:0;margin-left:auto;font-size:.66rem;font-weight:600;color:var(--purple3);border:1px solid rgba(var(--accent-rgb),.45);border-radius:7px;padding:2px 9px;}
@@ -392,27 +395,19 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
 
   <!-- PAGE 1: ROSTER (first = most used) -->
   <div class="page active" id="page-roster">
-    <div class="card">
+    <button type="button" class="last-sal" id="lastSalary" style="display:none;"></button>
+    <!-- Only for a roster whose month has no shared dollar rate yet. -->
+    <div class="card" id="rateCard" style="display:none;">
       <div class="card-head">
         <span class="card-ico"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></span>
-        <div><div class="card-title">Period &amp; Rate</div><div class="card-sub">Enter before uploading roster</div></div>
+        <div><div class="card-title">Dollar rate needed</div><div class="card-sub">Type it, then tap Calculate</div></div>
       </div>
       <div class="card-body">
-        <div class="g2">
-          <div class="field">
-            <label>Roster Month</label>
-            <input type="month" id="monthYear" readonly>
-            <div class="hint">Auto-filled from your uploaded roster</div>
-          </div>
-          <div class="field">
-            <label>USD Rate (LKR)</label>
-            <input type="number" id="dollarRate" step="0.01" placeholder="e.g. 318.56">
-            <div class="hint" id="rateHint">Changes monthly</div>
-          </div>
-          <div class="field">
-            <label>Sales Commission (LKR)</label>
-            <input type="number" id="salesCommission" step="0.01" placeholder="Optional">
-          </div>
+        <input type="month" id="monthYear" readonly hidden>
+        <div class="field">
+          <label for="dollarRate">USD Rate (LKR)</label>
+          <input type="number" id="dollarRate" step="0.01" inputmode="decimal" placeholder="e.g. 318.56">
+          <div class="hint" id="rateHint">Changes monthly</div>
         </div>
       </div>
     </div>
@@ -527,6 +522,12 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
           <div class="field"><label>Stamp Duty</label><input type="number" id="stampDuty" value="0"></div>
           <div class="field"><label>Additional Deductions</label><input type="number" id="additionalDeductions" value="0" placeholder="0"></div>
         </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-ico"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg></span><div><div class="card-title">This month</div><div class="card-sub">Only if you have it</div></div></div>
+      <div class="card-body">
+        <div class="field"><label for="salesCommission">Sales Commission (LKR)</label><input type="number" id="salesCommission" step="0.01" placeholder="Optional"></div>
       </div>
     </div>
     <div class="action-row">
@@ -2541,6 +2542,20 @@ $('btnAddManualFlight').addEventListener('click', async () => {
 // ---------- Calculate ----------
 // Listener is in the new wiring section below
 
+// The salary last looked at, one tap away from the upload screen.
+function renderLastSalary(c) {
+  const el = $('lastSalary');
+  el.style.display = c ? 'flex' : 'none';
+  if (!c) { el.innerHTML = ''; return; }
+  const s = salaryMonth(shownMonth());
+  el.innerHTML = `<span><small>${s ? MONTH_NAMES[s.m - 1] + ' salary' : 'Your salary'}</small><b>LKR ${money(num0(takeHome(c)))}</b><small>Tap to see details</small></span>${uiIcon('next')}`;
+}
+
+// The rate box is only in the way when the shared rate has already filled it.
+function syncRateCard() {
+  $('rateCard').style.display = getAllFlights().length && !(state.rateAuto && $('dollarRate').value) ? '' : 'none';
+}
+
 function goTo(pageId) {
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === pageId));
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === pageId));
@@ -3020,6 +3035,7 @@ function renderSalaryPicture(c) {
 }
 
 function renderResults(c) {
+  renderLastSalary(c);
   renderSalaryTitle(true);
   $('basicWarn').style.display = c.basicSalary > 0 ? 'none' : 'flex';
   $('netSalaryDisplay').innerHTML = 'LKR ' + money(num0(takeHome(c)));
@@ -3184,7 +3200,6 @@ async function restoreLastRoster() {
         state.restoring = true;
         calculateSalary();
         updateStatCards();
-        goTo('page-home');
       }
     }
   } catch (e) {
@@ -3210,6 +3225,7 @@ const RATES_KEY = 'sla_month_rates';
 
 function setRateAuto(on) {
   state.rateAuto = !!on;
+  syncRateCard();
   const h = $('rateHint');
   if (h) h.textContent = on ? 'Filled in for this month' : 'Changes monthly';
 }
@@ -3848,7 +3864,8 @@ function updateCalcButtonState(){
   // Stays tappable: tapping it early says what is missing (see the handler).
   btn.classList.toggle('off',!ready);
   btn.setAttribute('aria-disabled',String(!ready));
-  btn.title=ready?'':(dollarRate<=0?'Enter a Dollar Rate first':'Upload a roster or add a flight first');
+  btn.title=ready?'':(!hasFlights?'Upload a roster or add a flight first':'Enter a Dollar Rate first');
+  syncRateCard();
 }
 
 // Upload status pill
@@ -4129,6 +4146,7 @@ $('rosterFile').addEventListener('change',async(e)=>{
 // could file it under the new month.
 function clearResults(){
   state.lastCalculation=null;
+  renderLastSalary(null);
   $('netSalaryDisplay').textContent='LKR —'; $('netSalaryDisplay').className='nh-amt';
   $('netOvernightDisplay').textContent='';
   $('resultsArea').innerHTML=''; $('fullBreakdownCard').style.display='none';
@@ -4171,12 +4189,11 @@ $('btnCalculate').addEventListener('click', async ()=>{
   const _noRate = !(parseFloat($('dollarRate').value) > 0), _noRoster = !getAllFlights().length;
   if (_noRate || _noRoster) {
     goTo('page-roster');
-    showToast(_noRate && _noRoster ? 'Type the USD Rate and upload your roster first.'
-      : _noRate ? 'Type the USD Rate first.' : 'Upload your roster first.');
-    const el = _noRate ? $('dollarRate') : $('uploadZone');
+    showToast(_noRoster ? 'Upload your roster first.' : 'Type the USD Rate first.');
+    const el = _noRoster ? $('uploadZone') : $('dollarRate');
     document.querySelectorAll('.need').forEach(x => x.classList.remove('need'));
     el.classList.add('need'); setTimeout(() => el.classList.remove('need'), 4000);
-    if (_noRate) el.focus({ preventScroll: true });
+    if (!_noRoster) el.focus({ preventScroll: true });
     return;
   }
   try {
@@ -4201,6 +4218,7 @@ $('btnAddBasic').addEventListener('click', () => {
 });
 
 $('btnBackToRoster').addEventListener('click', backToRoster);
+$('lastSalary').addEventListener('click', () => goTo('page-home'));
 document.querySelectorAll('.eye-btn').forEach(b => b.addEventListener('click', () =>
   setMoneyHidden(!document.documentElement.classList.contains('hide-money'))));
 setMoneyHidden(localStorage.getItem('sla_hide_money') === '1');
