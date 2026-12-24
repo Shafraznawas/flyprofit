@@ -75,8 +75,8 @@ body{background:var(--bg);color:var(--tx1);font-family:var(--sans);display:flex;
 /* TOPBAR */
 .topbar{height:var(--top-h);flex-shrink:0;background:var(--chrome);border-bottom:1px solid var(--b0);padding:0 14px;display:flex;align-items:center;gap:10px;z-index:100;}
 .tb-logo{height:34px;width:34px;border-radius:8px;object-fit:contain;flex-shrink:0;}
-.tb-brand{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;}
-.tb-title{font-size:1rem;font-weight:700;color:var(--tx1);letter-spacing:-.01em;line-height:1.1;}
+.tb-brand{flex:1;min-width:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:1px;}
+.tb-title{white-space:nowrap;font-size:1rem;font-weight:700;color:var(--tx1);letter-spacing:-.01em;line-height:1.1;}
 .tb-title span{font-weight:400;color:var(--tx2);}
 .tb-airline{font-size:.62rem;font-family:var(--sans);color:var(--tx3);font-weight:500;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
 .tb-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
@@ -228,7 +228,9 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
 .flight-count-toggle:disabled{opacity:.4;cursor:default;}
 .detail-edit-btn,.detail-del-btn{background:none;border:1px solid var(--b1);border-radius:9px;min-height:40px;padding:0 13px;font:600 .72rem var(--sans);color:var(--tx1);cursor:pointer;}
 .detail-del-btn{color:var(--red);}
-@media(max-width:340px){.tb-calc svg{display:none;}.tb-brand{overflow:hidden;}}
+@media(max-width:340px){.tb-calc svg{display:none;}}
+/* Install takes the theme button's place on a phone, so the name still fits */
+@media(max-width:430px){.has-install{gap:8px;}.has-install .tb-right{gap:6px;}.has-install .tb-theme,.has-install .tb-calc svg{display:none;}.has-install .tb-calc,.has-install .tb-install{padding-left:10px;padding-right:10px;}}
 /* Icons: one line-drawn set, defined once at the top of <body> */
 .ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:-.2em;}
 .card-ico .ic,.fold-ico .ic{font-size:1rem;color:var(--tx2);}
@@ -749,14 +751,12 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
     </div>
   </div>
 </div>
-<!-- OWNER PAGE: dollar rate for all crew (5 taps on the logo; password checked by the Sheet) -->
+<!-- OWNER PAGE: dollar rate for all crew (5 taps on the logo, on the owner's own phone) -->
 <div id="owner-overlay" class="own-wrap" style="display:none;">
-  <form class="own-box" id="ownForm" autocomplete="on">
+  <form class="own-box" id="ownForm">
     <div class="sp-title">Dollar rate for all crew</div>
     <div class="field"><label for="ownMonth">Month</label><select id="ownMonth"></select><div class="hint" id="ownNow"></div></div>
     <div class="field"><label for="ownRate">USD Rate (LKR)</label><input type="number" id="ownRate" step="0.01" inputmode="decimal" placeholder="e.g. 318.56"></div>
-    <input type="text" name="username" autocomplete="username" value="FlyProfit owner" style="display:none;">
-    <div class="field"><label for="ownPass">Owner password</label><input type="password" id="ownPass" autocomplete="current-password"></div>
     <div class="own-msg" id="ownMsg" role="status"></div>
     <div class="action-row"><button type="button" class="act-btn" id="btnOwnClose">Close</button><button type="submit" class="act-btn pur" id="btnOwnSave">Save for all crew</button></div>
   </form>
@@ -2873,6 +2873,8 @@ const uiIcon = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}
 // Wraps any figure that is money, so the hide button can cover it.
 const money = text => `<span class="mny"><span>${text}</span></span>`;
 const num0 = v => Math.round(Math.abs(v || 0)).toLocaleString('en-LK');
+// Take-home is both deposits together: the main salary and the overnight allowance.
+const takeHome = c => c.netBeforeOvernight + (c.overnightAllowanceLKR || 0);
 const signed = v => (Math.round(v || 0) < 0 ? '− ' : '') + num0(v);
 
 function renderSalaryTitle(calculated) {
@@ -2934,7 +2936,7 @@ function payslipHtml(c) {
         + (c.crge > 0 ? sub('CRGE', money(num0(c.crge))) : '')
         + (c.extraEarning > 0 ? sub('Extra Earning', money(num0(c.extraEarning))) : '')
         + (leave > 0 ? sub(`Annual Leave · ${c.annualLeaveDays} day${c.annualLeaveDays === 1 ? '' : 's'}`, money(num0(leave))) : ''))
-    + (c.mealDeductionsLKR > 0 ? row('Meals', '', money(signed(-c.mealDeductionsLKR)),
+    + (c.mealDeductionsLKR > 0 ? row('Overlap Meals', '', money(signed(-c.mealDeductionsLKR)),
         meals.map(d => sub(esc(d.flightNo), money('− ' + fmtUSD(d.amount)))).join('')) : '')
     + row('Total earnings', '', money(num0(c.baseEarnings)), '', 'total');
 
@@ -2946,13 +2948,13 @@ function payslipHtml(c) {
   return `<div class="card ps-card"><div class="ps-h">Earnings</div>${earn}</div>
     <div class="card ps-card">${row('Deductions', '', money(signed(-c.totalDeductions)), ded, 'quiet')}</div>
     <div class="card ps-card ps-net">
-      ${row('Take-home', '', money(num0(c.netBeforeOvernight)), '', 'net')}
-      ${c.overnightAllowanceLKR > 0 ? row('Overnight allowance', c.overnightAllowance.count, money(num0(c.overnightAllowanceLKR)),
-        nights.map(d => sub(`${esc(d.flightNo || 'Duty')} · ${esc(d.date)}${d.manual ? ' · added by you' : ''}`,
-          money('$' + (c.overnightAllowance.totalUSD / c.overnightAllowance.count).toFixed(2)))).join(''), 'quiet')
-        + row('Total of both deposits', '', money(num0(c.finalNet)), '', 'quiet') : ''}
+      ${c.overnightAllowanceLKR > 0 ? row('Main salary', '', money(num0(c.netBeforeOvernight)))
+        + row('Overnight allowance', c.overnightAllowance.count, money(num0(c.overnightAllowanceLKR)),
+          nights.map(d => sub(`${esc(d.flightNo || 'Duty')} · ${esc(d.date)}${d.manual ? ' · added by you' : ''}`,
+            money('$' + (c.overnightAllowance.totalUSD / c.overnightAllowance.count).toFixed(2)))).join('')) : ''}
+      ${row('Take-home', '', money(num0(takeHome(c))), '', 'net')}
     </div>
-    <p class="est-note">Estimate from performed hours. The company pays from block hours, so your payslip can differ a little.</p>`;
+    <p class="est-note">Estimate from performed hours. The company pays from block hours, so your payslip can differ a little.${c.overnightAllowanceLKR > 0 ? ' The overnight allowance is paid separately.' : ''}</p>`;
 }
 
 // The bar and the month comparison only re-arrange figures calculateSalary
@@ -2996,7 +2998,7 @@ function renderSalaryPicture(c) {
   const isLast = `${s.y}-${String(s.m).padStart(2, '0')}` === month;
   const than = isLast ? 'last month' : `${MONTH_NAMES[s.m - 1]} ${s.y}`;
 
-  const diff = c.netBeforeOvernight - p.netBeforeOvernight;
+  const diff = takeHome(c) - takeHome(p);
   const mins = x => x.flyingPay ? (x.blockOverrideMin || x.flyingPay.totalBlockMin || 0) : 0;
   const dMin = mins(c) - mins(p);
   const turns = x => (x.turnaroundPay && x.turnaroundPay.turnaroundCount) || 0;
@@ -3005,8 +3007,9 @@ function renderSalaryPicture(c) {
   const rows = [
     ['Flying', (c.flyingPayLKR || 0) - (p.flyingPayLKR || 0), dMin ? `${minutesToHHMM(Math.abs(dMin))} ${dMin > 0 ? 'more' : 'fewer'} hours` : ''],
     ['Turnarounds', (c.turnaroundPayLKR || 0) - (p.turnaroundPayLKR || 0), dTurn ? `${Math.abs(dTurn)} ${dTurn > 0 ? 'more' : 'fewer'}` : ''],
-    ['Meals', dMeal, dMeal > 0 ? 'less taken off' : 'more taken off'],
-    ['Basic, fixed and leave', fixed(c) - fixed(p), '']
+    ['Overlap Meals', dMeal, dMeal > 0 ? 'less taken off' : 'more taken off'],
+    ['Basic, fixed and leave', fixed(c) - fixed(p), ''],
+    ['Overnight allowance', (c.overnightAllowanceLKR || 0) - (p.overnightAllowanceLKR || 0), '']
   ].filter(r => Math.abs(r[1]) >= 1);
   const rateMoved = p.dollarRate && Math.abs(c.dollarRate - p.dollarRate) >= 0.01;
   box.innerHTML =
@@ -3019,10 +3022,10 @@ function renderSalaryPicture(c) {
 function renderResults(c) {
   renderSalaryTitle(true);
   $('basicWarn').style.display = c.basicSalary > 0 ? 'none' : 'flex';
-  $('netSalaryDisplay').innerHTML = 'LKR ' + money(num0(c.netBeforeOvernight));
+  $('netSalaryDisplay').innerHTML = 'LKR ' + money(num0(takeHome(c)));
   $('netSalaryDisplay').className = 'nh-amt live';
   $('netOvernightDisplay').innerHTML = c.overnightAllowanceLKR > 0
-    ? `+ LKR ${money(num0(c.overnightAllowanceLKR))} overnight, paid separately` : 'No overnight allowance';
+    ? `Main salary ${money(num0(c.netBeforeOvernight))}<br>Overnight ${money(num0(c.overnightAllowanceLKR))}` : 'Take-home';
   $('resultsArea').innerHTML = payslipHtml(c);
   $('fullBreakdownCard').style.display = 'flex';
   try { renderSalaryPicture(c); } catch (e) { console.error('[picture]', e.message); }
@@ -3149,6 +3152,7 @@ async function restoreLastRoster() {
   const d = _readStore(LAST_ROSTER_KEY, null);
   if (!d || d.v !== 1 || !Array.isArray(d.sectors) || !Array.isArray(d.manualFlights)) return;
   if (!d.sectors.length && !d.manualFlights.length) return;
+  if (d.own === false && _paidPhoneLocked()) return;   // opened before this phone was paid for
   state.restoring = true;
   try {
     state.sectors = d.sectors; state.manualFlights = d.manualFlights;
@@ -3299,7 +3303,7 @@ function _savedMonths() {
     .map(k => {
       const c = all[k].calculation, t = all[k].trips || {};
       return {
-        key: k, s: salaryMonth(k), c, net: c.netBeforeOvernight, overnight: c.overnightAllowanceLKR || 0,
+        key: k, s: salaryMonth(k), c, net: takeHome(c), overnight: c.overnightAllowanceLKR || 0,
         min: c.flyingPay ? (c.blockOverrideMin || c.flyingPay.totalBlockMin || 0) : 0,
         // Months saved before trips were stored fall back to the calculation.
         turns: t.turns != null ? t.turns : ((c.turnaroundPay && c.turnaroundPay.turnaroundCount) || 0),
@@ -3331,7 +3335,7 @@ function renderYear() {
     <div class="net-hero">
       <div class="nh-from">Total take-home, ${list.length} month${list.length === 1 ? '' : 's'}</div>
       <div class="nh-amt">LKR ${money(num0(sum(m => m.net)))}</div>
-      <div class="nh-foot"><span>${overnight > 0 ? `+ LKR ${money(num0(overnight))} overnight` : ''}</span><span class="est">Estimate</span></div>
+      <div class="nh-foot"><span>${overnight > 0 ? `Overnight ${money(num0(overnight))} is included` : ''}</span><span class="est">Estimate</span></div>
     </div>
     <div class="card sp">
       <div class="sp-title">Each month</div>
@@ -3463,10 +3467,12 @@ async function restoreBackup(file) {
 }
 
 // ---------- Owner page: this month's dollar rate ----------
-// Opened with 5 quick taps on the logo. Opening it proves nothing: the owner
-// password is checked by the Sheet script, never here, so there is nothing in
-// this file for anyone to find.
+// Opened with 5 quick taps on the logo, only on a phone registered to the
+// owner's Staff No. The Sheet script checks that again from its own Devices
+// tab, because anything decided in this public file can be got around.
+const OWNER_STAFF_NO = '17401';
 function openOwnerPage() {
+  if (!_sameStaffNo(localStorage.getItem('sla_registered_staff_no'), OWNER_STAFF_NO)) return;
   const sel = $('ownMonth');
   const now = new Date();
   sel.innerHTML = [0, 1, 2, 3].map(back => {
@@ -3482,23 +3488,21 @@ function openOwnerPage() {
   };
   sel.onchange = show;
   show();
-  $('ownRate').value = ''; $('ownPass').value = ''; $('ownMsg').textContent = '';
+  $('ownRate').value = ''; $('ownMsg').textContent = '';
   $('owner-overlay').style.display = 'flex';
 }
 
 async function saveOwnerRate() {
   const msg = $('ownMsg'), btn = $('btnOwnSave');
   const say = (text, ok) => { msg.textContent = text; msg.style.color = ok ? 'var(--green)' : 'var(--red)'; };
-  const rate = Number($('ownRate').value), month = $('ownMonth').value, password = $('ownPass').value;
+  const rate = Number($('ownRate').value), month = $('ownMonth').value;
   if (!(rate >= 100 && rate <= 1000)) { say('Type the rate, like 318.56'); return; }
-  if (!password) { say('Type your owner password.'); return; }
   btn.disabled = true; btn.textContent = 'Saving…'; msg.textContent = '';
   try {
-    // POST body, not the address: addresses end up in logs and history.
-    const d = await fetch(PING_URL, { method: 'POST', body: JSON.stringify({ action: 'setRate', month, rate, password }) }).then(r => r.json());
+    const d = await fetch(PING_URL, { method: 'POST', body: JSON.stringify({ action: 'setRate', month, rate, code: _deviceCode() }) }).then(r => r.json());
     if (d && d.ok) {
       say('Saved. Crew get it when they open the app.', true);
-      $('ownRate').value = ''; $('ownPass').value = '';
+      $('ownRate').value = '';
       await fetchMonthRates();
       $('ownNow').textContent = 'Crew have now: ' + rate;
     } else say((d && d.error) || 'Not saved. Please try again.');
@@ -3767,7 +3771,7 @@ $('btnExportPDF').addEventListener('click', () => {
   if (c.crge > 0) row('CRGE', n(c.crge));
   if (c.extraEarning > 0) row('Extra Earning', n(c.extraEarning));
   if (c.annualLeavePayLKR > 0) row(`Annual Leave (${c.annualLeaveDays} day${c.annualLeaveDays === 1 ? '' : 's'})`, n(c.annualLeavePayLKR));
-  if (c.mealDeductionsLKR > 0) row('Meals', minus(c.mealDeductionsLKR));
+  if (c.mealDeductionsLKR > 0) row('Overlap Meals', minus(c.mealDeductionsLKR));
   row('Total earnings', n(c.baseEarnings), true);
   y += 5;
 
@@ -3778,14 +3782,15 @@ $('btnExportPDF').addEventListener('click', () => {
   row('Total deductions', n(c.totalDeductions), true);
   y += 4;
 
+  if (c.overnightAllowanceLKR > 0) {
+    row('Main salary', n(c.netBeforeOvernight), true);
+    row(`Overnight allowance (${c.overnightAllowance.count}), paid separately`, n(c.overnightAllowanceLKR));
+    y += 1;
+  }
   doc.setFillColor(243, 238, 254); doc.roundedRect(L, y, R - L, 16, 3, 3, 'F');
   font(12, 'bold'); doc.text('Take-home', L + 6, y + 10);
-  font(17, 'bold'); doc.text('LKR ' + n(c.netBeforeOvernight), R - 6, y + 10.6, { align: 'right' });
+  font(17, 'bold'); doc.text('LKR ' + n(takeHome(c)), R - 6, y + 10.6, { align: 'right' });
   y += 24;
-  if (c.overnightAllowanceLKR > 0) {
-    row(`Overnight allowance (${c.overnightAllowance.count}), paid separately`, n(c.overnightAllowanceLKR));
-    row('Total of both deposits', n(c.finalNet));
-  }
   if (c.salesCommissionLKR > 0) row('Sales commission, counted for tax only', n(c.salesCommissionLKR));
   y += 3;
   font(8.5, 'normal', 100, 116, 139);
@@ -4214,7 +4219,7 @@ $('backupFile').addEventListener('change', async e => {
     if (taps >= 5) { taps = 0; openOwnerPage(); }
   });
 })();
-$('btnOwnClose').addEventListener('click', () => { $('ownPass').value = ''; $('owner-overlay').style.display = 'none'; });
+$('btnOwnClose').addEventListener('click', () => { $('owner-overlay').style.display = 'none'; });
 $('ownForm').addEventListener('submit', e => { e.preventDefault(); saveOwnerRate(); });
 
 // Auto-colon on block hours
@@ -4767,6 +4772,7 @@ function _setInstallBtn(mode) {
   } else {
     _topBtn.style.display = 'none';
   }
+  document.querySelector('.topbar').classList.toggle('has-install', _topBtn.style.display !== 'none');
 }
 
 if (_isStandalone) {
@@ -4972,6 +4978,20 @@ function _trialStartStr() {
 // on this SAME request so each upload produces exactly one network call —
 // per-sector fire-and-forget bursts raced each other server-side and could
 // silently drop the identity ping.
+//
+// A PAID phone opens only its own Staff No: one payment must not serve the
+// whole crew room. The owner's phone is the one exception.
+function _paidPhoneLocked() {
+  return localStorage.getItem('sla_licensed') === '1'
+    && localStorage.getItem('sla_owner_whitelisted') !== '1'
+    && !_sameStaffNo(localStorage.getItem('sla_registered_staff_no'), OWNER_STAFF_NO);
+}
+// Digits only, so someone who typed 16203 is never locked out of their own
+// roster because it prints C16203. Unknown counts as the same person.
+function _sameCrewDigits(a, b) {
+  const d = v => String(v || '').replace(/\D/g, '').replace(/^0+/, '');
+  return !d(a) || !d(b) || d(a) === d(b);
+}
 async function registerAndCheckRosterIdentity(identity, durationsPayload) {
   const hasStaffNo = !!(identity && identity.staffNo);
 
@@ -4998,6 +5018,9 @@ async function registerAndCheckRosterIdentity(identity, durationsPayload) {
   const lockedStaffNo = localStorage.getItem('sla_registered_staff_no');
   if (restriction && restriction.restricted && !_sameStaffNo(identity.staffNo, lockedStaffNo)) {
     return { allowed: false, message: `This device is registered to Staff No ${lockedStaffNo}. Please use your own device to calculate your salary.` };
+  }
+  if (_paidPhoneLocked() && !_sameCrewDigits(identity.staffNo, lockedStaffNo)) {
+    return { allowed: false, message: `This app is paid for Staff No ${lockedStaffNo} only. This roster is Staff No ${identity.staffNo}.` };
   }
 
   // Staff-no-keyed trial enforcement — WAITS for an authoritative server
