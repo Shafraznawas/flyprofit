@@ -762,7 +762,7 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
   </form>
 </div>
 <!-- STYLED CONFIRM MODAL -->
-<div id="confirm-modal" style="display:none;position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px;overflow-y:auto;">
+<div id="confirm-modal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px;overflow-y:auto;">
   <div style="background:var(--card);border:1px solid var(--b1);border-radius:18px;max-width:320px;width:100%;padding:24px 20px;box-shadow:0 12px 48px rgba(0,0,0,.6);max-height:calc(100vh - 40px);overflow-y:auto;">
     <div id="confirm-modal-msg" style="font-size:.92rem;font-weight:600;color:var(--tx1);text-align:center;margin-bottom:22px;line-height:1.5;"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
@@ -3152,7 +3152,7 @@ async function restoreLastRoster() {
   const d = _readStore(LAST_ROSTER_KEY, null);
   if (!d || d.v !== 1 || !Array.isArray(d.sectors) || !Array.isArray(d.manualFlights)) return;
   if (!d.sectors.length && !d.manualFlights.length) return;
-  if (d.own === false && _paidPhoneLocked()) return;   // opened before this phone was paid for
+  if (d.own === false && !_opensAnyRoster()) return;   // another crew member's, opened on an older version
   state.restoring = true;
   try {
     state.sectors = d.sectors; state.manualFlights = d.manualFlights;
@@ -3983,7 +3983,7 @@ async function importRosterFile(file, source){
       if (_rateCleared) setRateAuto(false);
     }
     const _reg = localStorage.getItem('sla_registered_staff_no');
-    state.rosterOwn = !_rid.staffNo || !_reg || _sameStaffNo(_rid.staffNo, _reg);
+    state.rosterOwn = _sameCrewDigits(_rid.staffNo, _reg);
     state.rosterMonth = _detectedMonth || ''; state.rosterFileName = file.name || '';
     state.calculated = false; state.viewingHistory = false;
     clearResults();
@@ -4108,7 +4108,9 @@ $('rosterFile').addEventListener('change',async(e)=>{
         closeBusy();
         goTo('page-roster');
       } else {
-        failBusy(INVALID_MSG);
+        // a refused roster is a fine PDF: say why, not that the file is bad
+        const why = $('uploadStatus').textContent.trim();
+        failBusy(why.startsWith('Blocked:') ? why : INVALID_MSG);
       }
     }catch(err){
       console.error('[share-target]', err);
@@ -4946,6 +4948,7 @@ _refreshRestrictionStatus();
 // the very first open (stamp not written yet), which is fine: that day
 // IS the first open.
 function _trialStartStr() {
+  if (localStorage.getItem('sla_staff_no_changed') === '1') return '';   // see _checkRosterOwner
   const ms = parseInt(localStorage.getItem('sla_trial_start') || '', 10);
   return isNaN(ms) ? '' : _localDateStr(ms);
 }
@@ -4979,12 +4982,35 @@ function _trialStartStr() {
 // per-sector fire-and-forget bursts raced each other server-side and could
 // silently drop the identity ping.
 //
-// A PAID phone opens only its own Staff No: one payment must not serve the
-// whole crew room. The owner's phone is the one exception.
-function _paidPhoneLocked() {
-  return localStorage.getItem('sla_licensed') === '1'
-    && localStorage.getItem('sla_owner_whitelisted') !== '1'
-    && !_sameStaffNo(localStorage.getItem('sla_registered_staff_no'), OWNER_STAFF_NO);
+// A phone opens only its own Staff No: one payment (or one free trial) must
+// not serve the whole crew room. The owner's phone is the one exception.
+function _opensAnyRoster() {
+  return localStorage.getItem('sla_owner_whitelisted') === '1'
+    || _sameStaffNo(localStorage.getItem('sla_registered_staff_no'), OWNER_STAFF_NO);
+}
+// null = go ahead, otherwise what to tell the person.
+// On a free trial the saved Staff No may simply be wrong (a typing mistake, or
+// a colleague's roster opened first), so the app asks instead of refusing:
+// left wrong, that person could never use the app they later pay for.
+async function _checkRosterOwner(identity) {
+  if (_opensAnyRoster()) return null;
+  const saved = localStorage.getItem('sla_registered_staff_no');
+  if (localStorage.getItem('sla_licensed') === '1' && saved) {
+    return _sameCrewDigits(identity.staffNo, saved) ? null
+      : `This app is paid for Staff No ${saved} only. This roster is Staff No ${identity.staffNo}.`;
+  }
+  if (_sameStaffNo(identity.staffNo, saved)) return null;
+  const who = identity.staffName ? `${identity.staffName}, Staff No ${identity.staffNo}` : `Staff No ${identity.staffNo}`;
+  if (!await showConfirm(`This roster is for ${who}. Is this you?`)) {
+    return 'This is another crew member\'s roster. Please upload your own.';
+  }
+  localStorage.setItem('sla_registered_staff_no', identity.staffNo);
+  localStorage.setItem('sla_registered_name', identity.staffName || '');
+  // From here this phone's first-open date is never sent to the server again.
+  // If "Yes" was tapped by mistake it would shorten a colleague's free trial.
+  // This phone's own day count is kept locally and does not start over.
+  if (saved) localStorage.setItem('sla_staff_no_changed', '1');
+  return null;
 }
 // Digits only, so someone who typed 16203 is never locked out of their own
 // roster because it prints C16203. Unknown counts as the same person.
@@ -4994,6 +5020,15 @@ function _sameCrewDigits(a, b) {
 }
 async function registerAndCheckRosterIdentity(identity, durationsPayload) {
   const hasStaffNo = !!(identity && identity.staffNo);
+
+  // Before anything is saved or sent: a refused roster must not start that
+  // crew member's free trial on the Sheet. A restricted phone is never asked.
+  if (hasStaffNo) {
+    let r = null;
+    try { r = JSON.parse(localStorage.getItem('sla_restriction_status') || 'null'); } catch (e) {}
+    const refused = r && r.restricted ? null : await _checkRosterOwner(identity);
+    if (refused) return { allowed: false, message: refused };
+  }
 
   if (hasStaffNo && !localStorage.getItem('sla_registered_staff_no')) {
     localStorage.setItem('sla_registered_staff_no', identity.staffNo);
@@ -5019,9 +5054,6 @@ async function registerAndCheckRosterIdentity(identity, durationsPayload) {
   if (restriction && restriction.restricted && !_sameStaffNo(identity.staffNo, lockedStaffNo)) {
     return { allowed: false, message: `This device is registered to Staff No ${lockedStaffNo}. Please use your own device to calculate your salary.` };
   }
-  if (_paidPhoneLocked() && !_sameCrewDigits(identity.staffNo, lockedStaffNo)) {
-    return { allowed: false, message: `This app is paid for Staff No ${lockedStaffNo} only. This roster is Staff No ${identity.staffNo}.` };
-  }
 
   // Staff-no-keyed trial enforcement — WAITS for an authoritative server
   // answer (bounded by a short timeout) instead of just refreshing the
@@ -5042,7 +5074,7 @@ async function registerAndCheckRosterIdentity(identity, durationsPayload) {
   // the owner's own whitelisted one) becomes a free pass for testing/
   // processing someone else's expired roster, since those local flags say
   // nothing about the uploaded identity's own license status.
-  const isOwnIdentity = _sameStaffNo(identity.staffNo, lockedStaffNo);
+  const isOwnIdentity = _sameCrewDigits(identity.staffNo, lockedStaffNo);
   const deviceExempt = (isOwnIdentity && localStorage.getItem('sla_licensed') === '1')
     || (isOwnIdentity && localStorage.getItem('sla_owner_whitelisted') === '1');
   if (!deviceExempt) {
