@@ -2559,7 +2559,7 @@ function renderLastSalary(c) {
     setRosterTidy(true);
   }
   const s = salaryMonth(shownMonth());
-  el.innerHTML = `<span><small>${s ? MONTH_NAMES[s.m - 1] + ' salary' : 'Your salary'}</small><b>LKR ${money(num0(takeHome(c)))}</b><small>Tap to see details</small></span>${uiIcon('next')}`;
+  el.innerHTML = `<span><small>${s ? MONTH_NAMES[s.m - 1] + ' salary' : 'Your salary'}</small><b>LKR ${money(num0(takeHome(c)))}</b><small>${s ? 'From ' + MONTH_NAMES[s.rosterM - 1] + ' roster · ' : ''}Tap to see details</small></span>${uiIcon('next')}`;
 }
 
 // Tidy hides the flights of a roster whose salary is already worked out.
@@ -3910,7 +3910,8 @@ function setUploadStatus(text,cls,fileName){
   if(fileName && (cls==='ok'||cls==='err')){
     zone.classList.add('uploaded');
     if(icon) icon.innerHTML=uiIcon(cls==='ok'?'check':'alert');
-    if(title) title.textContent='Roster Uploaded';
+    const m = salaryMonth(state.rosterMonth);
+    if(title) title.textContent=(m ? MONTH_NAMES[m.rosterM - 1] + ' ' : '') + 'Roster Uploaded';
     if(sub) sub.innerHTML=fileName+'<br>'+text+' · tap to replace';
   } else {
     zone.classList.remove('uploaded');
