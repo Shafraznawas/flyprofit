@@ -3680,6 +3680,7 @@ function showOwnerRate(saved) {
 
 function openOwnerPage() {
   if (!_sameStaffNo(localStorage.getItem('sla_registered_staff_no'), OWNER_STAFF_NO)) return;
+  if (!_ownerProved()) { showToast('Upload your own roster first.'); return; }
   const sel = $('ownMonth');
   const now = new Date();
   sel.innerHTML = [0, 1, 2, 3].map(back => {
@@ -5268,8 +5269,13 @@ function _trialStartStr() {
 // A phone opens only its own Staff No: one payment (or one free trial) must
 // not serve the whole crew room. The owner's phone is the one exception.
 function _opensAnyRoster() {
-  return localStorage.getItem('sla_owner_whitelisted') === '1'
-    || _sameStaffNo(localStorage.getItem('sla_registered_staff_no'), OWNER_STAFF_NO);
+  return localStorage.getItem('sla_owner_whitelisted') === '1' || _ownerProved();
+}
+// Anyone can type the owner's number, but only the owner has the roster PDF.
+// Until that roster is uploaded on this phone, the number opens nothing extra.
+function _ownerProved() {
+  return localStorage.getItem('sla_owner_proved') === '1'
+    && _sameStaffNo(localStorage.getItem('sla_registered_staff_no'), OWNER_STAFF_NO);
 }
 // null = go ahead, otherwise what to tell the person.
 // On a free trial the saved Staff No may simply be wrong (a typing mistake, or
@@ -5278,7 +5284,10 @@ function _opensAnyRoster() {
 async function _checkRosterOwner(identity) {
   if (_opensAnyRoster()) return null;
   const saved = localStorage.getItem('sla_registered_staff_no');
-  const paid = localStorage.getItem('sla_licensed') === '1' && saved;
+  // The owner's number without the owner's roster: most likely typed by
+  // mistake, so it is asked "Is this you?" like a free trial, never refused.
+  const typedOwner = _sameStaffNo(saved, OWNER_STAFF_NO);
+  const paid = localStorage.getItem('sla_licensed') === '1' && saved && !typedOwner;
   if (paid && _sameCrewDigits(identity.staffNo, saved)) return null;
   // A number that came from tapping Yes may be a paid colleague's, tapped by
   // mistake. That phone is asked again, or its owner could never get back.
@@ -5301,7 +5310,7 @@ async function _checkRosterOwner(identity) {
   }
   localStorage.setItem('sla_registered_staff_no', identity.staffNo);
   localStorage.setItem('sla_registered_name', identity.staffName || '');
-  if (paid) localStorage.removeItem('sla_licensed');   // paid belongs to the old number; the server says if this one is paid
+  if (paid || typedOwner) localStorage.removeItem('sla_licensed');   // paid belongs to the old number; the server says if this one is paid
   // From here this phone's first-open date is never sent to the server again.
   // If "Yes" was tapped by mistake it would shorten a colleague's free trial.
   // This phone's own day count is kept locally and does not start over.
@@ -5340,9 +5349,17 @@ async function registerAndCheckRosterIdentity(identity, durationsPayload) {
     localStorage.setItem('sla_registered_name', identity.staffName || '');
   }
 
+  if (hasStaffNo && !refused && _sameStaffNo(identity.staffNo, OWNER_STAFF_NO)
+      && _sameStaffNo(localStorage.getItem('sla_registered_staff_no'), OWNER_STAFF_NO)) {
+    localStorage.setItem('sla_owner_proved', '1');
+  }
+
   // Log this upload — always, even when identity couldn't be extracted
   // (the bare code still bumps Last Seen), fire-and-forget
-  const qs = ['code=' + encodeURIComponent(_deviceCode()), 'start=' + encodeURIComponent(_trialStartStr())];
+  // This phone's first-open date goes only with its own number: with a
+  // colleague's it could shorten their free trial.
+  const ownRoster = !hasStaffNo || _sameStaffNo(identity.staffNo, localStorage.getItem('sla_registered_staff_no'));
+  const qs = ['code=' + encodeURIComponent(_deviceCode()), 'start=' + encodeURIComponent(ownRoster ? _trialStartStr() : '')];
   if (hasStaffNo) {
     qs.push('staffNo=' + encodeURIComponent(identity.staffNo));
     qs.push('name=' + encodeURIComponent(identity.staffName || ''));
