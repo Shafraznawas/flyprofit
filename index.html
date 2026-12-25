@@ -104,14 +104,14 @@ body{background:var(--bg);color:var(--tx1);font-family:var(--sans);display:flex;
 .nav-btn.active{color:var(--purple3);border-bottom-color:var(--purple3);background:rgba(var(--accent-rgb),.07);}
 .nav-icon{width:21px;height:21px;display:block;}
 .nav-icon svg{width:100%;height:100%;display:block;}
-.nav-lbl{font-size:.56rem;font-weight:600;letter-spacing:.02em;text-transform:none;white-space:nowrap;}
+.nav-lbl{font-size:.66rem;font-weight:600;letter-spacing:.02em;text-transform:none;white-space:nowrap;}
 /* On a 320px phone (old iPhone SE / 5s) the nav has no room to spare — an
    overflow is clipped, which quietly makes the last tab unreachable. Tightening the label on narrow screens buys the space back; the
    min-width:0 is what actually lets a flex item shrink below its label. */
 @media (max-width:359px){
   .nav-btn{padding:6px 2px 5px;min-width:0;}
   .nav-icon{width:18px;height:18px;}
-  .nav-lbl{font-size:.5rem;letter-spacing:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+  .nav-lbl{font-size:.62rem;letter-spacing:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
 }
 .nav-dot{display:none;}
 /* Fold-away section. Native <details> so it works with no JS behind it. */
@@ -243,6 +243,9 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
 .nh-title{font-size:1.12rem;font-weight:700;color:var(--tx1);}
 .nh-from{font-size:.74rem;color:var(--tx2);margin-top:2px;}
 .show-flights{display:block;width:100%;margin-top:10px;padding:8px;border:0;background:none;color:var(--tx2);font-family:var(--sans);font-size:.78rem;text-decoration:underline;cursor:pointer;}
+.seg{display:flex;gap:4px;padding:4px;margin-bottom:12px;background:var(--card2);border:1px solid var(--b0);border-radius:12px;}
+.seg button{flex:1;border:none;background:transparent;color:var(--tx3);font-family:var(--sans);font-size:.82rem;font-weight:600;padding:9px;border-radius:9px;cursor:pointer;}
+.seg button.on{background:rgba(var(--accent-rgb),.16);color:var(--purple3);}
 #page-roster.tidy #flightTableWrap,#page-roster.tidy #parseWarnings,#page-roster.tidy #rateCard{display:none!important;}
 .last-sal{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-bottom:var(--sp5);padding:var(--sp5);text-align:left;font-family:var(--sans);color:var(--tx1);cursor:pointer;border:1px solid rgba(var(--accent-rgb),.3);border-radius:var(--r-lg);background:rgba(var(--accent-rgb),.09);}
 .last-sal small{display:block;font-size:.75rem;color:var(--tx2);}
@@ -381,16 +384,13 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
     <button class="tb-help tb-theme" id="btnThemePick" title="Switch to light" aria-label="Switch to light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none"/></svg></button>
     <button class="tb-help" id="btnHelp" title="Get Help" aria-label="Get Help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.6c0 1.7-2.4 2.4-2.4 2.4"/><path d="M12 17h.01"/></svg></button>
     <button class="tb-install" id="btnInstallApp" style="display:none;">Install</button>
-    <button class="tb-calc" id="btnCalculate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5a1 1 0 0 0 .8 1.6H11l-1 6.9 8.5-11.5a1 1 0 0 0-.8-1.6H12l1-6.8Z"/></svg><span>Calculate</span></button>
   </div>
 </div>
 
 <div class="bottomnav">
-  <button class="nav-btn active" data-page="page-roster"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2Z"/><path d="M9 13h6"/><path d="M9 17h4"/></svg></span><span class="nav-lbl">Roster</span><span class="nav-dot"></span></button>
-  <button class="nav-btn" data-page="page-home"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></span><span class="nav-lbl">Salary</span><span class="nav-dot"></span></button>
-  <button class="nav-btn" data-page="page-inputs"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1.5" y1="14" x2="6.5" y2="14"/><line x1="9.5" y1="8" x2="14.5" y2="8"/><line x1="17.5" y1="16" x2="22.5" y2="16"/></svg></span><span class="nav-lbl">Inputs</span><span class="nav-dot"></span></button>
-  <button class="nav-btn" data-page="page-gauge"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="15"/><line x1="12" y1="20" x2="12" y2="9"/><line x1="18" y1="20" x2="18" y2="4"/></svg></span><span class="nav-lbl">My Year</span><span class="nav-dot"></span></button>
-  <button class="nav-btn" data-page="page-logbook"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v13"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span><span class="nav-lbl">Logbook</span><span class="nav-dot"></span></button>
+  <button class="nav-btn active" data-page="page-roster"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg></span><span class="nav-lbl">Home</span><span class="nav-dot"></span></button>
+  <button class="nav-btn" data-page="page-gauge"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="15"/><line x1="12" y1="20" x2="12" y2="9"/><line x1="18" y1="20" x2="18" y2="4"/></svg></span><span class="nav-lbl">Records</span><span class="nav-dot"></span></button>
+  <button class="nav-btn" data-page="page-inputs"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></span><span class="nav-lbl">My pay</span><span class="nav-dot"></span></button>
 </div>
 
 <div class="scroll-area" id="scrollArea">
@@ -402,7 +402,7 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
     <div class="card" id="rateCard" style="display:none;">
       <div class="card-head">
         <span class="card-ico"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></span>
-        <div><div class="card-title">Dollar rate needed</div><div class="card-sub">Type it, then tap Calculate</div></div>
+        <div><div class="card-title">Dollar rate needed</div><div class="card-sub">Type it. Salary comes by itself.</div></div>
       </div>
       <div class="card-body">
         <input type="month" id="monthYear" readonly hidden>
@@ -424,7 +424,7 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
         <label class="upload-zone" for="rosterFile" id="uploadZone">
           <div class="uz-icon" id="uzIcon"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></div>
           <div class="uz-title" id="uzTitle">Tap to upload Roster PDF</div>
-          <div class="uz-sub" id="uzSub">Auto-computes block hours · turnarounds<br>meal deductions · overnight duties</div>
+          <div class="uz-sub" id="uzSub">Your salary comes by itself</div>
           <input type="file" id="rosterFile" accept="application/pdf">
         </label>
         <div class="sdot" id="uploadStatus"><span class="dot"></span>No roster loaded</div>
@@ -466,7 +466,7 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
     <button type="button" class="back-link" id="btnBackToRoster" style="display:none;"></button>
     <div class="net-hero">
       <div class="nh-top">
-        <div><div class="nh-title" id="salaryTitle">Your salary</div><div class="nh-from" id="salaryFrom">Upload your roster, then tap Calculate.</div></div>
+        <div><div class="nh-title" id="salaryTitle">Your salary</div><div class="nh-from" id="salaryFrom">Upload your roster.</div></div>
         <button type="button" class="eye-btn" aria-label="Hide amounts" aria-pressed="false"></button>
       </div>
       <div class="nh-amt" id="netSalaryDisplay">LKR —</div>
@@ -491,7 +491,7 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
     </div>
     <div class="card">
       <div class="card-head"><span class="card-ico"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg></span><div><div class="card-title">Layover Allowance</div><div class="card-sub">Meals + nights away, check-in to CMB return · informational only</div></div></div>
-      <div class="card-body" id="layoverAllowanceArea"><div class="empty-state">Run Calculate to see the breakdown.</div></div>
+      <div class="card-body" id="layoverAllowanceArea"><div class="empty-state">Upload your roster to see the breakdown.</div></div>
     </div>
     <div class="card">
       <div class="card-head"><span class="card-ico"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><div><div class="card-title">Company hours</div><div class="card-sub">Only if the company gave you different hours</div></div></div>
@@ -553,11 +553,12 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
 
   <!-- PAGE 4: MY YEAR -->
   <div class="page" id="page-gauge">
+    <div class="seg"><button type="button" data-go="page-gauge" class="on" aria-current="page">My Year</button><button type="button" data-go="page-logbook">Logbook</button></div>
     <div class="yr-head" id="yearHead"><select id="yearPick" aria-label="Year"></select><button type="button" class="eye-btn" aria-label="Hide amounts" aria-pressed="false"></button></div>
     <div id="yearBody"></div>
     <div class="card sp">
       <div class="sp-title">Move to a new phone</div>
-      <div class="sp-note">One file with your salary months, logbook and Inputs. It has your salary in it, so keep it private.</div>
+      <div class="sp-note">One file with your salary months, logbook and My pay figures. It has your salary in it, so keep it private.</div>
       <div class="action-row" style="margin-top:12px;"><button type="button" class="act-btn" id="btnBackup">Back up</button><button type="button" class="act-btn" id="btnRestore">Restore</button></div>
       <input type="file" id="backupFile" accept="application/json,.json" style="display:none;">
     </div>
@@ -565,10 +566,11 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
 
   <!-- PAGE 5: LOGBOOK -->
   <div class="page" id="page-logbook">
+    <div class="seg"><button type="button" data-go="page-gauge">My Year</button><button type="button" data-go="page-logbook" class="on" aria-current="page">Logbook</button></div>
     <div class="card">
       <div class="card-head">
         <span class="card-ico"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span>
-        <div><div class="card-title">Flying Logbook</div><div class="card-sub">Auto-saved each time you calculate</div></div>
+        <div><div class="card-title">Flying Logbook</div><div class="card-sub">Saved by itself from your roster</div></div>
         <select id="logbookYear" style="margin-left:auto;background:var(--card2);border:1px solid var(--b1);border-radius:8px;padding:6px 8px;color:var(--tx1);font-size:.8rem;font-family:var(--mono);"></select>
       </div>
       <div class="card-body" id="logbookSummary"></div>
@@ -2452,6 +2454,7 @@ function renderFlightTable() {
       // moves), and it always changes the totals.
       renderFlightTable();
       updateStatCards();
+      calcSoon();
     });
   });
   list.querySelectorAll('.detail-edit-btn').forEach(btn => {
@@ -2474,6 +2477,8 @@ async function deleteFlight(idx) {
     state.manualFlights = state.manualFlights.filter(f => f !== target);
   }
   renderFlightTable();
+  updateStatCards();
+  calcSoon();
 }
 
 async function openEditFlight(idx) {
@@ -2511,6 +2516,8 @@ async function openEditFlight(idx) {
   });
 
   renderFlightTable();
+  updateStatCards();
+  calcSoon();
 }
 
 $('btnAddManualFlight').addEventListener('click', async () => {
@@ -2540,6 +2547,8 @@ $('btnAddManualFlight').addEventListener('click', async () => {
     actingCM, blockMinutes: r.minutes, blockError: r.error, seqIndex: 9000 + state.manualFlights.length
   });
   renderFlightTable();
+  updateStatCards();
+  calcSoon();
 });
 
 // ---------- Calculate ----------
@@ -2551,7 +2560,7 @@ function renderLastSalary(c) {
   el.style.display = c ? 'flex' : 'none';
   if (!c) { el.innerHTML = ''; setRosterTidy(false); return; }
   const s = salaryMonth(shownMonth());
-  el.innerHTML = `<span><small>${s ? MONTH_NAMES[s.m - 1] + ' salary' : 'Your salary'}</small><b>LKR ${money(num0(takeHome(c)))}</b><small>${s ? 'From ' + MONTH_NAMES[s.rosterM - 1] + ' roster · ' : ''}Tap to see details</small></span>${uiIcon('next')}`;
+  el.innerHTML = `<span><small>${s ? MONTH_NAMES[s.m - 1] + ' salary' : 'Your salary'}</small><b>LKR ${money(num0(takeHome(c)))}</b><small>${s ? 'From ' + MONTH_NAMES[s.rosterM - 1] + ' roster · ' : ''}${!state.viewingHistory && state.warnings.length ? 'Check the marked flights below' : 'Tap to see details'}</small></span>${uiIcon('next')}`;
 }
 
 // Only on opening the app: the upload box must not still look filled. While the
@@ -2575,7 +2584,10 @@ function syncRateCard() {
 }
 
 function goTo(pageId) {
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === pageId));
+  // The salary details and the Logbook have no button of their own.
+  const nav = pageId === 'page-logbook' || (pageId === 'page-home' && state.viewingHistory) ? 'page-gauge'
+    : pageId === 'page-home' ? 'page-roster' : pageId;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === nav));
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === pageId));
   const sa = document.getElementById('scrollArea');
   if (sa) sa.scrollTo({top: 0, behavior: 'smooth'});
@@ -2915,12 +2927,11 @@ function renderSalaryTitle(calculated) {
   const guest = !state.viewingHistory && state.rosterOwn === false;
   $('salaryTitle').textContent = s ? MONTH_NAMES[s.m - 1] + ' Salary' : 'Your salary';
   $('salaryFrom').textContent = s
-    ? `From ${guest ? 'the' : 'your'} ${MONTH_NAMES[s.rosterM - 1]} ${s.rosterY} roster${calculated ? '' : '. Tap Calculate.'}`
-    : (getAllFlights().length ? (calculated ? '' : 'Tap Calculate.') : 'Upload your roster, then tap Calculate.');
+    ? `From ${guest ? 'the' : 'your'} ${MONTH_NAMES[s.rosterM - 1]} ${s.rosterY} roster`
+    : (getAllFlights().length ? (calculated ? '' : 'Type the USD Rate.') : 'Upload your roster.');
   const back = $('btnBackToRoster');
-  const own = salaryMonth(state.rosterMonth);
-  back.style.display = state.viewingHistory && getAllFlights().length ? 'flex' : 'none';
-  back.innerHTML = uiIcon('back') + `<span>Back to your ${own ? MONTH_NAMES[own.rosterM - 1] + ' ' : ''}roster</span>`;
+  back.style.display = 'flex';
+  back.innerHTML = uiIcon('back') + `<span>${state.viewingHistory ? 'Back to My Year' : 'Back'}</span>`;
 }
 
 function showTrips(blockMin, turns, layovers, passenger) {
@@ -3271,9 +3282,9 @@ function applyMonthRate() {
   if (changed) {
     updateCalcButtonState();
     // Owner corrected the rate while a result was on screen: keep them in step.
-    if (state.calculated && state.lastCalculation && !state.restoring && !state.viewingHistory) {
-      calculateSalary();
-      showToast('USD Rate updated to ' + rate + '.');
+    if (!state.restoring && !state.viewingHistory) {
+      if (state.lastCalculation) showToast('USD Rate updated to ' + rate + '.');
+      calcSoon();
     }
     saveLastRoster();
   }
@@ -3363,7 +3374,7 @@ function renderYear() {
   pick.innerHTML = years.map(y => `<option value="${y}"${y === year ? ' selected' : ''}>${y}</option>`).join('');
   $('yearHead').style.display = years.length ? 'flex' : 'none';
   if (!years.length) {
-    $('yearBody').innerHTML = '<div class="card"><div class="empty-state"><b>No months yet</b>Upload a roster and tap Calculate. Each month saves here by itself.</div></div>';
+    $('yearBody').innerHTML = '<div class="card"><div class="empty-state"><b>No months yet</b>Upload a roster. Each month saves here by itself.</div></div>';
     return;
   }
   const list = months.filter(m => m.s.y === year);
@@ -3430,12 +3441,20 @@ function openSavedMonth(key) {
   goTo('page-home');
 }
 
-function backToRoster() {
+// Puts this month's own figures back after a saved month was looked at.
+function leaveSavedMonth() {
+  if (!state.viewingHistory) return;
   state.viewingHistory = false;
-  if (state.calculated && parseFloat($('dollarRate').value) > 0) calculateSalary();
+  if (state.calculated && getAllFlights().length && parseFloat($('dollarRate').value) > 0) calculateSalary();
   else clearResults();
   updateStatCards();
-  goTo('page-home');
+}
+
+function openPage(pageId) {
+  if (pageId !== 'page-home') leaveSavedMonth();
+  goTo(pageId);
+  if (pageId === 'page-logbook') renderLogbook();
+  if (pageId === 'page-gauge') renderYear();
 }
 
 // ---------- Move to a new phone ----------
@@ -3676,7 +3695,7 @@ function renderLogbook() {
 
   if (!years.length) {
     sel.innerHTML = '';
-    $('logbookSummary').innerHTML = '<div class="empty-state"><b>No flights logged yet</b>Calculate a month with its roster month set — your flights appear here automatically.</div>';
+    $('logbookSummary').innerHTML = '<div class="empty-state"><b>No flights logged yet</b>Upload a roster — your flights appear here by themselves.</div>';
     $('logbookLongStays').innerHTML = '<div style="color:var(--tx3);font-size:.8rem;">—</div>';
     $('logbookLayovers1').innerHTML = '<div style="color:var(--tx3);font-size:.8rem;">—</div>';
     $('logbookDestinations').innerHTML = '<div style="color:var(--tx3);font-size:.8rem;">—</div>';
@@ -3776,7 +3795,7 @@ function renderLogbook() {
 
 // ---------- PDF Export ----------
 $('btnExportPDF').addEventListener('click', () => {
-  if (!state.lastCalculation) { showToast('Tap Calculate first.'); return; }
+  if (!state.lastCalculation) { showToast('Upload your roster first.'); return; }
   const c = state.lastCalculation, fp = c.flyingPay;
   const s = salaryMonth(shownMonth());
   const { jsPDF } = window.jspdf;
@@ -3880,17 +3899,8 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
   });
 });
 
-// Gate Calculate until a valid dollar rate is entered AND flights exist (roster or manual)
+// Whether the rate box is needed depends on the flights and the rate.
 function updateCalcButtonState(){
-  const btn=$('btnCalculate');
-  if(!btn) return;
-  const dollarRate=parseFloat($('dollarRate').value)||0;
-  const hasFlights=getAllFlights().length>0;
-  const ready=dollarRate>0 && hasFlights;
-  // Stays tappable: tapping it early says what is missing (see the handler).
-  btn.classList.toggle('off',!ready);
-  btn.setAttribute('aria-disabled',String(!ready));
-  btn.title=ready?'':(!hasFlights?'Upload a roster or add a flight first':'Enter a Dollar Rate first');
   syncRateCard();
 }
 
@@ -3923,7 +3933,7 @@ function setUploadStatus(text,cls,fileName){
     zone.classList.remove('uploaded');
     if(icon) icon.innerHTML=uiIcon('upload');
     if(title) title.textContent='Tap to upload Roster PDF';
-    if(sub) sub.innerHTML='Auto-computes block hours · turnarounds<br>meal deductions · overnight duties';
+    if(sub) sub.textContent='Your salary comes by itself';
   }
 }
 
@@ -3958,14 +3968,12 @@ function updateStatCards(){
 // the Android share-target bootstrap both call this, so PDF parsing, the
 // identity/trial check and all rendering stay in exactly one place.
 // Returns true only when a roster was actually imported.
-// No Calculate to find after an upload: the salary shows on top of Roster. Without this month's rate the crew are
-// left on the rate box instead.
+// Without this month's rate the crew are left on the rate box.
 async function showSalaryAfterUpload() {
-  const mine = state.sectors, hasRate = () => parseFloat($('dollarRate').value) > 0;
+  const hasRate = () => parseFloat($('dollarRate').value) > 0;
   if (!hasRate()) await fetchMonthRates();   // the owner may have just added it
-  if (state.sectors !== mine || state.calculated) return;
-  if (hasRate()) { _stayOnRoster = true; $('btnCalculate').click(); }
-  else showToast('Type the USD Rate, then tap Calculate.');
+  if (hasRate()) calcSoon();
+  else showToast('Type the USD Rate. The salary comes by itself.');
 }
 
 async function importRosterFile(file, source){
@@ -4053,8 +4061,7 @@ async function importRosterFile(file, source){
     if(err===0) setUploadStatus(n+' sectors loaded','ok',file.name);
     else setUploadStatus(n+' sectors &middot; '+err+' need review','err',file.name);
     updateStatCards(); renderFlightTable(); renderWarnings(); updateCalcButtonState();
-    // Lines to review stay in front of the crew: the salary could be wrong.
-    if(err===0) showSalaryAfterUpload();
+    showSalaryAfterUpload();
     return true;
   }catch(err){
     // pdf.js throws here on an unreadable/non-PDF file, so a shared file that
@@ -4192,7 +4199,7 @@ function clearResults(){
   $('resultsArea').innerHTML=''; $('fullBreakdownCard').style.display='none';
   $('basicWarn').style.display='none';
   ['salaryChange','salaryParts'].forEach(id=>{ $(id).style.display='none'; $(id).innerHTML=''; });
-  $('layoverAllowanceArea').innerHTML='<div class="empty-state">Tap Calculate to see it.</div>';
+  $('layoverAllowanceArea').innerHTML='<div class="empty-state">Upload your roster to see it.</div>';
   showTrips(0,0,0,0);
   renderTierGauge({tier1Min:0,tier2Min:0,actingCMMin:0,overrideUsed:false,totalBlockMin:0});
   renderSalaryTitle(false);
@@ -4221,46 +4228,44 @@ $('btnHelp').addEventListener('click', () => {
   window.open(`https://wa.me/${HELP_WHATSAPP}?text=${msg}`, '_blank');
 });
 
-// Calculate
-$('dollarRate').addEventListener('input', updateCalcButtonState);
-updateCalcButtonState();
-
-// Set by an upload, which works out the salary without leaving the Roster tab.
-let _stayOnRoster = false;
-$('btnCalculate').addEventListener('click', async ()=>{
-  const stay = _stayOnRoster; _stayOnRoster = false;
-  const _noRate = !(parseFloat($('dollarRate').value) > 0), _noRoster = !getAllFlights().length;
-  if (_noRate || _noRoster) {
-    goTo('page-roster');
-    showToast(_noRoster ? 'Upload your roster first.' : 'Type the USD Rate first.');
-    const el = _noRoster ? $('uploadZone') : $('dollarRate');
-    document.querySelectorAll('.need').forEach(x => x.classList.remove('need'));
-    el.classList.add('need'); setTimeout(() => el.classList.remove('need'), 4000);
-    if (!_noRoster) el.focus({ preventScroll: true });
+// The salary works itself out: after an upload, and after anything it is made from changes.
+let _calcTimer = null;
+function calcSoon(wait) { clearTimeout(_calcTimer); _calcTimer = setTimeout(autoCalc, wait || 0); }
+async function autoCalc() {
+  if (state.restoring || state.viewingHistory) return;
+  if (!getAllFlights().length || !(parseFloat($('dollarRate').value) > 0)) {
+    if (state.lastCalculation) { state.calculated = false; clearResults(); }
     return;
   }
   try {
-    if (typeof checkDeviceTrialGate === 'function') {
-      const gate = await checkDeviceTrialGate();
-      if (!gate.allowed) { alert(gate.message); return; }
-    }
+    const gate = await checkDeviceTrialGate();
+    if (!gate.allowed) { alert(gate.message); return; }
+    if (state.viewingHistory || !getAllFlights().length) return;
     if ($('fpToast')) $('fpToast').classList.remove('on');
-    state.calculated = true; state.viewingHistory = false;
+    state.calculated = true;
     calculateSalary();
     updateStatCards();
-    if (!stay) goTo('page-home');
-  } catch(e) {
+  } catch (e) {
     console.error('[CALC ERROR]', e.message, e.stack);
     alert('Error: ' + e.message);
   }
+}
+$('dollarRate').addEventListener('input', () => {
+  updateCalcButtonState();
+  if (parseFloat($('dollarRate').value) >= 100) calcSoon(900);   // not while "33" of 332 is typed
 });
+$('dollarRate').addEventListener('change', () => calcSoon());
+[...FIXED_VALUE_IDS, 'salesCommission'].forEach(id => $(id).addEventListener('input', () => calcSoon(700)));
+$('blockHoursOverride').addEventListener('change', () => calcSoon(60));   // after the minutes are tidied
+updateCalcButtonState();
 
 $('btnAddBasic').addEventListener('click', () => {
   goTo('page-inputs');
   $('basicSalary').focus({ preventScroll: true }); $('basicSalary').select();
 });
 
-$('btnBackToRoster').addEventListener('click', backToRoster);
+$('btnBackToRoster').addEventListener('click', () => openPage(state.viewingHistory ? 'page-gauge' : 'page-roster'));
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => openPage(b.dataset.go)));
 $('lastSalary').addEventListener('click', () => goTo('page-home'));
 $('btnShowFlights').addEventListener('click', () => setRosterTidy(false));
 $('btnAddManualFlight').addEventListener('click', () => setRosterTidy(false));
@@ -4306,11 +4311,7 @@ $('blockHoursOverride').addEventListener('blur',function(){
 });
 
 // Nav buttons
-document.querySelectorAll('.nav-btn').forEach(function(b){b.addEventListener('click',function(){
-  goTo(b.dataset.page);
-  if(b.dataset.page==='page-logbook') renderLogbook();
-  if(b.dataset.page==='page-gauge') renderYear();
-});});
+document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => openPage(b.dataset.page)));
 
 // ---------- Logbook wiring ----------
 $('logbookYear').addEventListener('change', renderLogbook);
