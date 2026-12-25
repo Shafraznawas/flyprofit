@@ -16,7 +16,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FlyProfit">
-<meta name="theme-color" content="#0A1220">
+<meta name="theme-color" content="#081A38">
+<script>
+// Theme before the first paint, so the app never flashes another colour.
+// Nothing saved = a new phone = Blue Sky. Old palette names fall back to White or Gold Night.
+(function(){
+  var t; try { t = localStorage.getItem('sla_theme'); } catch (e) {}
+  t = !t || t === 'blue' ? 'blue' : ['light','skyline','aurora','ocean','sunset','horizon'].indexOf(t) >= 0 ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
 <title>FlyProfit</title>
 <link rel="manifest" href="manifest.json">
 <!-- iPhone home-screen icon. 180x180 is the size iOS actually asks for, the
@@ -3971,11 +3980,10 @@ $('btnExportPDF').addEventListener('click', () => {
 
 // Theme button in the top bar. Colours live in the <style> block.
 (function(){
-  // Phones that tried the old palettes still hold one of these names.
-  var OLD_LIGHT = ['light','skyline','aurora','ocean','sunset','horizon'];
-  var THEMES = [['dark','Gold Night','#0A1220'],['light','White','#FBFAF7'],['blue','Blue Sky','#081A38']];
-  function saved(){ try { return localStorage.getItem('sla_theme') || 'dark'; } catch (e) { return 'dark'; } }
-  var at = OLD_LIGHT.indexOf(saved()) >= 0 ? 1 : saved() === 'blue' ? 2 : 0;
+  var THEMES = [['blue','Blue Sky','#081A38'],['dark','Gold Night','#0A1220'],['light','White','#FBFAF7']];
+  // Already picked at the top of <head>.
+  var now = document.documentElement.getAttribute('data-theme');
+  var at = Math.max(0, THEMES.findIndex(function(t){ return t[0] === now; }));
   function apply(){
     var t = THEMES[at];
     document.documentElement.setAttribute('data-theme', t[0]);
