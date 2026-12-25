@@ -2550,16 +2550,17 @@ function renderLastSalary(c) {
   const el = $('lastSalary');
   el.style.display = c ? 'flex' : 'none';
   if (!c) { el.innerHTML = ''; setRosterTidy(false); return; }
-  // Once the salary is up here, the upload box is for the next roster, so it
-  // must not still look filled.
-  if (getAllFlights().length) {
-    setUploadStatus('', '');
-    $('uploadStatus').style.display = 'none';
-    $('uzTitle').textContent = 'Tap to upload new roster';
-    setRosterTidy(true);
-  }
   const s = salaryMonth(shownMonth());
   el.innerHTML = `<span><small>${s ? MONTH_NAMES[s.m - 1] + ' salary' : 'Your salary'}</small><b>LKR ${money(num0(takeHome(c)))}</b><small>${s ? 'From ' + MONTH_NAMES[s.rosterM - 1] + ' roster · ' : ''}Tap to see details</small></span>${uiIcon('next')}`;
+}
+
+// Only on opening the app: the upload box must not still look filled. While the
+// app stays open, the flights stay put so the salary can be checked against them.
+function freshRosterTab() {
+  setUploadStatus('', '');
+  $('uploadStatus').style.display = 'none';
+  $('uzTitle').textContent = 'Tap to upload new roster';
+  setRosterTidy(true);
 }
 
 // Tidy hides the flights of a roster whose salary is already worked out.
@@ -3223,7 +3224,9 @@ async function restoreLastRoster() {
         state.calculated = true;
         calculateSalary();
         updateStatCards();
-      } else if (!state.lastCalculation) setRosterTidy(false);
+      }
+      if (state.lastCalculation && state.sectors === mine) freshRosterTab();
+      else setRosterTidy(false);
     }
   } catch (e) {
     // Unreadable data must never stop the app opening: forget it, start clean.
