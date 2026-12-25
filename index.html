@@ -19,11 +19,11 @@
 <meta name="theme-color" content="#081A38">
 <script>
 // Theme before the first paint, so the app never flashes another colour.
-// Nothing saved = a new phone = Blue Sky. Old palette names fall back to White or Gold Night.
+// Everyone starts on Blue Sky. The old 'sla_theme' key is ignored on purpose: it was
+// saved on every open, so it never said whether the crew really chose it.
 (function(){
-  var t; try { t = localStorage.getItem('sla_theme'); } catch (e) {}
-  t = !t || t === 'blue' ? 'blue' : ['light','skyline','aurora','ocean','sunset','horizon'].indexOf(t) >= 0 ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', t);
+  var t; try { t = localStorage.getItem('sla_theme_pick'); } catch (e) {}
+  document.documentElement.setAttribute('data-theme', t === 'dark' || t === 'light' ? t : 'blue');
 })();
 </script>
 <title>FlyProfit</title>
@@ -3989,7 +3989,6 @@ $('btnExportPDF').addEventListener('click', () => {
     document.documentElement.setAttribute('data-theme', t[0]);
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', t[2]);
-    try { localStorage.setItem('sla_theme', t[0]); } catch (e) {}
     var b = document.getElementById('btnThemePick');
     if (b) {
       var label = 'Change colours, now ' + t[1];
@@ -4000,6 +3999,7 @@ $('btnExportPDF').addEventListener('click', () => {
   if (btn) btn.addEventListener('click', function(){
     at = (at + 1) % THEMES.length;
     apply();
+    try { localStorage.setItem('sla_theme_pick', THEMES[at][0]); } catch (e) {}
     showToast(THEMES[at][1]);
   });
   apply();
