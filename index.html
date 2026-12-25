@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FlyProfit">
-<meta name="theme-color" content="#070606">
+<meta name="theme-color" content="#0A1220">
 <title>FlyProfit</title>
 <link rel="manifest" href="manifest.json">
 <!-- iPhone home-screen icon. 180x180 is the size iOS actually asks for, the
@@ -44,32 +44,47 @@
   --elev1:0 1px 2px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.05);
   --elev2:0 6px 20px rgba(0,0,0,.10);
 
-  /* dark palette (default): black, gold and red */
-  --bg:#070606;--card:#121010;--card2:#1A1616;--inp:#1A1616;--chrome:#0C0A0A;
-  --b0:rgba(255,255,255,.07);--b1:rgba(255,255,255,.12);--b2:rgba(229,72,77,.4);
-  --border:#2E2525;
-  --purple:#B01E2E;--purple2:#861421;--purple3:#EF5A5F;--accent-rgb:239,90,95;
-  --pink:#EF5A5F;--cyan:#F2B8BA;--cyan2:#EF5A5F;
-  --red:#F87171;--amber:#FBBF24;--green:#E3C07A;
-  --tx1:#F8F5F2;--tx2:#C2B8B4;--tx3:#968B87;
-  --gold:#D9B36C;--hero:rgba(8,6,6,.46);--hero-amt:#FFFFFF;--glass:rgba(10,8,8,.58);--glass-bar:rgba(5,4,4,.68);
-  --tint:transparent;
+  /* Gold Night (default): navy and gold */
+  --bg:#0A1220;--card:#121C2E;--card2:#17233A;--inp:#17233A;--chrome:#0A1220;
+  --b0:rgba(255,255,255,.08);--b1:rgba(255,255,255,.13);--b2:rgba(232,184,75,.4);
+  --border:#24314B;
+  --purple:#8F6A1E;--purple2:#725316;--purple3:#E8B84B;--accent-rgb:232,184,75;
+  --pink:#E8B84B;--cyan:#F1D08A;--cyan2:#E8B84B;
+  --red:#F87171;--amber:#FBBF24;--green:#E8B84B;
+  --tx1:#F5F7FB;--tx2:#AAB4C8;--tx3:#8691A8;
+  --gold:#E8B84B;--bar1:#F0676B;--bar2:#E8B84B;
+  --page:linear-gradient(215deg,rgba(232,184,75,.26),rgba(232,184,75,0) 26%),#0A1220;
+  --hero:#121C2E;--hero-line:1px solid #B8933F;--hero-glow:0 10px 30px rgba(0,0,0,.35);--hero-amt:#FFFFFF;
 }
 
-/* Dark is the :root default above; light only swaps the same tokens. */
+/* The other two only swap the same tokens. */
 :root[data-theme="light"]{
-  --bg:#F2F6F2;--card:#FFFFFF;--card2:#F7FAF7;--inp:#EDF4EF;--chrome:#FFFFFF;
-  --b0:rgba(12,45,30,.09);--b1:rgba(12,45,30,.15);--b2:rgba(4,120,87,.32);
-  --border:#DCE8E0;
-  --purple:#047857;--purple2:#065F46;--purple3:#047857;--accent-rgb:4,120,87;
-  --pink:#047857;--cyan:#047857;--cyan2:#047857;
+  --bg:#FBFAF7;--card:#FFFFFF;--card2:#FBFAF7;--inp:#F3F2EE;--chrome:#FFFFFF;
+  --b0:rgba(15,37,71,.09);--b1:rgba(15,37,71,.15);--b2:rgba(168,124,28,.35);
+  --border:#E8E5DC;
+  --purple:#0F2547;--purple2:#0A1A33;--purple3:#8F6A10;--accent-rgb:168,124,28;
+  --pink:#8F6A10;--cyan:#0F2547;--cyan2:#8F6A10;
   --red:#DC2626;--amber:#B45309;--green:#047857;
-  --tx1:#0C1F16;--tx2:#3F5A4D;--tx3:#586F64;
-  --tint:transparent;--gold:#80611C;--hero:rgba(255,253,246,.7);--hero-amt:#06402A;--glass:rgba(255,255,255,.72);--glass-bar:rgba(255,255,255,.76);
+  --tx1:#0F1F3D;--tx2:#4A5568;--tx3:#646D7E;
+  --gold:#A87C1C;--bar1:#F0676B;--bar2:#D9A33A;
+  --page:#FBFAF7;
+  --hero:#FFFFFF;--hero-line:1px solid #EFEBDF;--hero-glow:0 8px 24px rgba(15,37,71,.10);--hero-amt:#0F1F3D;
+}
+:root[data-theme="blue"]{
+  --bg:#07172F;--card:#0D2349;--card2:#122C58;--inp:#122C58;--chrome:#081A38;
+  --b0:rgba(125,211,252,.14);--b1:rgba(125,211,252,.24);--b2:rgba(34,211,238,.4);
+  --border:#1D3C70;
+  --purple:#1263E0;--purple2:#0B4DB5;--purple3:#38DDF5;--accent-rgb:56,221,245;
+  --pink:#38DDF5;--cyan:#7DE8F9;--cyan2:#38DDF5;
+  --red:#F87171;--amber:#FBBF24;--green:#34D399;
+  --tx1:#F4F9FF;--tx2:#B4C8E8;--tx3:#8FA6CC;
+  --gold:#38DDF5;--bar1:#9B5CF6;--bar2:#22D3EE;
+  --page:radial-gradient(120% 55% at 50% 0,#14469A 0,rgba(20,70,154,0) 70%),linear-gradient(180deg,#07172F,#0A2350 60%,#06132A);
+  --hero:linear-gradient(135deg,#0E2E66,#0A1D42);--hero-line:1px solid #2FB7E8;--hero-glow:0 0 22px rgba(47,183,232,.35);--hero-amt:#FFFFFF;
 }
 /* The trial and lock popups are always a dark box, so they keep the dark accent
    colours in light mode too — otherwise their text is dark blue on dark. */
-#sla-lock-overlay,#sla-trial-start-overlay{--purple:#B01E2E;--purple2:#861421;--purple3:#EF5A5F;--accent-rgb:239,90,95;}
+#sla-lock-overlay,#sla-trial-start-overlay{--purple:#8F6A1E;--purple2:#725316;--purple3:#E8B84B;--accent-rgb:232,184,75;}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 html{font-size:115%;}
 html,body{height:100%;overflow:hidden;}
@@ -372,32 +387,44 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
 .cat-btn{padding:10px 8px;border-radius:10px;border:1.5px solid var(--b1);background:rgba(255,255,255,.03);color:var(--tx2);font-size:.78rem;font-family:var(--sans);font-weight:600;cursor:pointer;transition:all .18s;text-align:center;}
 .cat-btn:hover{border-color:var(--purple3);color:var(--tx1);}
 .cat-btn.active{background:rgba(var(--accent-rgb),.18);border-color:var(--purple3);color:var(--purple3);box-shadow:0 0 0 1px rgba(var(--accent-rgb),.25);}
-/* The salary as a bank card: gold edge and the fine rings of a banknote */
-.last-sal,#page-home .net-hero,#page-gauge .net-hero{position:relative;overflow:hidden;border:1px solid var(--gold);background:repeating-radial-gradient(circle at 92% 18%,transparent 0 9px,rgba(211,178,114,.16) 9px 10px) ,var(--hero);box-shadow:0 10px 26px rgba(0,0,0,.18);}
+/* The page, then the menu at the bottom under the thumb */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--page);}
+.bottomnav{order:3;border-bottom:0;border-top:1px solid var(--b0);height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);}
+.topbar{background:transparent;border-bottom:0;}
+.nav-btn{border-bottom:0;border-top:3px solid transparent;}
+.nav-btn.active{color:var(--tx1);border-top-color:var(--gold);background:none;}
+.nav-btn.active .nav-icon{color:var(--gold);}
+#fpToast{bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));}
+.scroll-area{background:transparent;}
+
+/* Salary card */
+.last-sal,#page-home .net-hero,#page-gauge .net-hero{position:relative;overflow:hidden;background:var(--hero);border:var(--hero-line);box-shadow:var(--hero-glow);border-radius:var(--r-lg);}
+:root[data-theme="light"] .last-sal,:root[data-theme="light"] #page-home .net-hero,:root[data-theme="light"] #page-gauge .net-hero{border-top:5px solid #D9A33A;}
 .last-sal{margin-bottom:var(--sp2);min-height:128px;}
-.last-sal>span{position:relative;}
 .last-sal .ic{color:var(--gold);}
-.last-sal small:first-child,.nh-title{text-transform:uppercase;letter-spacing:.13em;font-size:.7rem;font-weight:700;color:var(--gold);}
+.last-sal small:first-child,.nh-title{text-transform:uppercase;letter-spacing:.13em;font-size:.72rem;font-weight:700;color:var(--gold);}
 .last-sal b{font-size:2.2rem;line-height:1.15;margin:8px 0;color:var(--hero-amt);white-space:nowrap;}
 .net-hero .nh-amt{color:var(--hero-amt);}
 .est{color:var(--gold);border-color:var(--gold);}
-.home-stats{display:flex;flex-direction:column;gap:12px;margin-bottom:var(--sp3);}
-.hs-bar{display:flex;gap:2px;height:7px;border-radius:4px;overflow:hidden;}
-.hs-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.68rem;color:var(--tx2);}
+
+/* Where it comes from, hours and layovers */
+.home-stats{display:flex;flex-direction:column;gap:12px;margin-bottom:var(--sp3);padding:var(--sp4);background:var(--card);border:1px solid var(--b0);border-radius:var(--r-lg);box-shadow:var(--elev1);}
+.hs-bar{display:flex;gap:2px;height:11px;border-radius:6px;overflow:hidden;}
+.hs-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.7rem;color:var(--tx2);}
 .hs-key i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;}
-.hs-two{display:flex;justify-content:space-between;padding:0 2px;font-size:.68rem;color:var(--tx3);}
-.hs-two b{display:block;font-size:1.3rem;color:var(--tx1);font-weight:600;}
-.hs-two span:last-child{text-align:right;}
-/* The gold picture behind everything; cards are glass so it shows through.
-   The light theme uses the same picture turned inside out: gold on ivory. */
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(var(--tint),var(--tint)),url(bg-gold.jpg) center/cover no-repeat;background-blend-mode:screen;filter:contrast(1.22) brightness(.92);}
-:root[data-theme="light"] body::before{filter:invert(1) hue-rotate(180deg);opacity:.42;}
-.topbar,.bottomnav{background:var(--glass-bar);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);}
-.page .card,.page .fc,.page .fold,.page .seg,.page .empty-state{background:var(--glass);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);}
-.page .card-head{background:var(--b0);}
-.last-sal,#page-home .net-hero,#page-gauge .net-hero,.home-stats{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);}
-.home-stats{padding:var(--sp4);border-radius:var(--r-md);background:var(--glass);border:1px solid var(--b0);}
-.scroll-area{background:transparent;}
+.hs-two{display:grid;grid-template-columns:1fr 1fr;font-size:.7rem;color:var(--tx3);}
+.hs-two>span{display:flex;align-items:center;gap:10px;}
+.hs-two>span+span{border-left:1px solid var(--b1);padding-left:16px;}
+.hs-two .ic{width:38px;height:38px;padding:9px;border-radius:50%;background:rgba(var(--accent-rgb),.13);color:var(--gold);}
+.hs-two b{display:block;font-size:1.3rem;color:var(--tx1);font-weight:700;}
+
+/* Upload and add flight */
+.upload-zone{border-color:rgba(var(--accent-rgb),.6);}
+.uz-icon{color:var(--gold);}
+#btnAddManualFlight{color:var(--purple3);}
+:root[data-theme="light"] #btnAddManualFlight{background:#0F2547;border-color:#0F2547;color:#fff;}
+:root[data-theme="blue"] #btnAddManualFlight{background:linear-gradient(90deg,#0EA5E9,#2450E6);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(14,165,233,.35);}
+:root[data-theme="blue"] .page .card,:root[data-theme="blue"] .home-stats{border-color:var(--b1);}
 </style>
 </style>
 </head>
@@ -2619,8 +2646,8 @@ function renderHomeStats(c) {
   box.style.display = c ? 'flex' : 'none';
   if (!c) { box.innerHTML = ''; return; }
   const parts = [
-    ['Productivity', (c.flyingPayLKR || 0) - (c.mealDeductionsLKR || 0), 'var(--purple3)'],
-    ['Fixed', ['basicSalary', 'premiumAllowance', 'crge', 'extraEarning', 'annualLeavePayLKR'].reduce((t, k) => t + (c[k] || 0), 0), 'var(--gold)'],
+    ['Productivity', (c.flyingPayLKR || 0) - (c.mealDeductionsLKR || 0), 'var(--bar1)'],
+    ['Fixed', ['basicSalary', 'premiumAllowance', 'crge', 'extraEarning', 'annualLeavePayLKR'].reduce((t, k) => t + (c[k] || 0), 0), 'var(--bar2)'],
     ['Turnarounds', c.turnaroundPayLKR || 0, '#5B8CFF'],
     ['Overnight', c.overnightAllowanceLKR || 0, '#B57BFF']
   ].filter(p => Math.round(p[1]) > 0);
@@ -2628,7 +2655,7 @@ function renderHomeStats(c) {
   const min = c.blockOverrideMin || fp.totalBlockMin || 0;
   box.innerHTML = (parts.length ? `<div class="hs-bar" aria-hidden="true">${parts.map(p => `<span style="flex:${p[1]} 0 0;background:${p[2]}"></span>`).join('')}</div>
     <div class="hs-key">${parts.map(p => `<span><i style="background:${p[2]}"></i>${p[0]}</span>`).join('')}</div>` : '')
-    + `<div class="hs-two"><span>Hours<b>${minutesToHHMM(min)}</b></span><span>Layovers<b>${t.layovers}</b></span></div>`;
+    + `<div class="hs-two"><span>${uiIcon('clock')}<span>Hours<b>${minutesToHHMM(min)}</b></span></span><span>${uiIcon('bag')}<span>Layovers<b>${t.layovers}</b></span></span></div>`;
 }
 
 function freshRosterTab() {
@@ -3877,15 +3904,15 @@ $('btnExportPDF').addEventListener('click', () => {
   try { doc.addImage(document.querySelector('.tb-logo').src, 'JPEG', L, y - 6, 13, 13); } catch (e) {}
   font(15, 'bold'); doc.text('FlyProfit', L + 17, y);
   font(9, 'normal', 100, 116, 139); doc.text($('topDesig').textContent || '', L + 17, y + 5);
-  doc.setDrawColor(4, 120, 87); doc.setLineWidth(.4); doc.roundedRect(R - 29, y - 5, 29, 9, 2, 2);
-  font(10, 'bold', 4, 120, 87); doc.text('ESTIMATE', R - 14.5, y + 1, { align: 'center' });
+  doc.setDrawColor(15, 37, 71); doc.setLineWidth(.4); doc.roundedRect(R - 29, y - 5, 29, 9, 2, 2);
+  font(10, 'bold', 15, 37, 71); doc.text('ESTIMATE', R - 14.5, y + 1, { align: 'center' });
   y += 12; doc.setLineWidth(.6); doc.line(L, y, R, y); y += 11;
 
   font(17, 'bold'); doc.text(s ? `${MONTH_NAMES[s.m - 1]} ${s.y} Salary` : 'Salary', L, y); y += 6;
   font(9.5, 'normal', 100, 116, 139);
   doc.text(`${s ? `From the ${MONTH_NAMES[s.rosterM - 1]} ${s.rosterY} roster.  ` : ''}${minutesToHHMM(fp.overrideUsed ? c.blockOverrideMin : fp.totalBlockMin)} hours${fp.overrideUsed ? ' (typed company hours)' : ''}.  USD rate ${c.dollarRate}`, L, y); y += 9;
 
-  const heading = t => { font(10, 'bold', 4, 120, 87); doc.text(t, L, y); doc.setDrawColor(203, 213, 225); doc.setLineWidth(.2); doc.line(L, y + 2.2, R, y + 2.2); y += 7.6; };
+  const heading = t => { font(10, 'bold', 15, 37, 71); doc.text(t, L, y); doc.setDrawColor(203, 213, 225); doc.setLineWidth(.2); doc.line(L, y + 2.2, R, y + 2.2); y += 7.6; };
   const row = (label, value, bold) => { font(10, bold ? 'bold' : 'normal'); doc.text(label, L, y); doc.text(value, R, y, { align: 'right' }); y += 5.9; };
   const at = (usd, min) => min > 0 ? ` x $${(usd / (min / 60)).toFixed(2)}` : '';
 
@@ -3916,7 +3943,7 @@ $('btnExportPDF').addEventListener('click', () => {
     row(`Overnight allowance (${c.overnightAllowance.count}), paid separately`, n(c.overnightAllowanceLKR));
     y += 1;
   }
-  doc.setFillColor(232, 245, 238); doc.roundedRect(L, y, R - L, 16, 3, 3, 'F');
+  doc.setFillColor(240, 243, 250); doc.roundedRect(L, y, R - L, 16, 3, 3, 'F');
   font(12, 'bold'); doc.text('Take-home', L + 6, y + 10);
   font(17, 'bold'); doc.text('LKR ' + n(takeHome(c)), R - 6, y + 10.6, { align: 'right' });
   y += 24;
@@ -3933,27 +3960,32 @@ $('btnExportPDF').addEventListener('click', () => {
 
 
 
-// Dark / light switch in the top bar. Colours live in the <style> block.
+// Theme button in the top bar. Colours live in the <style> block.
 (function(){
   // Phones that tried the old palettes still hold one of these names.
-  var LIGHT = ['light','skyline','aurora','ocean','sunset','horizon'];
+  var OLD_LIGHT = ['light','skyline','aurora','ocean','sunset','horizon'];
+  var THEMES = [['dark','Gold Night','#0A1220'],['light','White','#FBFAF7'],['blue','Blue Sky','#081A38']];
   function saved(){ try { return localStorage.getItem('sla_theme') || 'dark'; } catch (e) { return 'dark'; } }
-  function apply(id){
-    document.documentElement.setAttribute('data-theme', id);
+  var at = OLD_LIGHT.indexOf(saved()) >= 0 ? 1 : saved() === 'blue' ? 2 : 0;
+  function apply(){
+    var t = THEMES[at];
+    document.documentElement.setAttribute('data-theme', t[0]);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', id === 'light' ? '#FFFFFF' : '#0C0A0A');
-    try { localStorage.setItem('sla_theme', id); } catch (e) {}
+    if (meta) meta.setAttribute('content', t[2]);
+    try { localStorage.setItem('sla_theme', t[0]); } catch (e) {}
     var b = document.getElementById('btnThemePick');
     if (b) {
-      var t = id === 'light' ? 'Switch to dark' : 'Switch to light';
-      b.title = t; b.setAttribute('aria-label', t);
+      var label = 'Change colours, now ' + t[1];
+      b.title = label; b.setAttribute('aria-label', label);
     }
   }
   var btn = document.getElementById('btnThemePick');
   if (btn) btn.addEventListener('click', function(){
-    apply(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+    at = (at + 1) % THEMES.length;
+    apply();
+    showToast(THEMES[at][1]);
   });
-  apply(LIGHT.indexOf(saved()) >= 0 ? 'light' : 'dark');
+  apply();
 })();
 
 // Tabs
@@ -4190,8 +4222,8 @@ $('rosterFile').addEventListener('change',async(e)=>{
     if(!ov){
       ov = document.createElement('div');
       ov.id = 'sla-share-overlay';
-      ov.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(7,6,6,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto;';
-      ov.innerHTML = '<div style="max-width:320px;width:100%;background:#121010;border:1px solid rgba(var(--accent-rgb),.3);border-radius:16px;padding:26px 20px;text-align:center;font-family:sans-serif;color:#e2e8f0;max-height:calc(100vh - 48px);overflow-y:auto;">'
+      ov.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(10,18,32,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto;';
+      ov.innerHTML = '<div style="max-width:320px;width:100%;background:#121C2E;border:1px solid rgba(var(--accent-rgb),.3);border-radius:16px;padding:26px 20px;text-align:center;font-family:sans-serif;color:#e2e8f0;max-height:calc(100vh - 48px);overflow-y:auto;">'
         + '<div id="sla-share-ico" style="font-size:1.9rem;margin-bottom:10px;">' + uiIcon('upload') + '</div>'
         + '<div id="sla-share-msg" style="font-size:.88rem;font-weight:700;line-height:1.45;"></div>'
         + '<button id="sla-share-ok" style="display:none;width:100%;margin-top:18px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:none;border-radius:10px;padding:11px;font-weight:700;font-size:.82rem;cursor:pointer;">OK</button>'
@@ -4764,7 +4796,7 @@ if ('serviceWorker' in navigator) {
     if (!t) {
       t = document.createElement('div');
       t.id = 'sla-update-toast';
-      t.style.cssText = 'position:fixed;bottom:calc(var(--nav-h,0px) + 16px);left:50%;transform:translateX(-50%);z-index:99998;background:var(--card2,#121010);color:var(--tx1,#e2e8f0);border:1px solid var(--b2,rgba(var(--accent-rgb),.3));border-radius:12px;padding:10px 18px;font-size:.75rem;font-weight:600;font-family:var(--sans,sans-serif);box-shadow:0 4px 24px rgba(0,0,0,.5);white-space:nowrap;';
+      t.style.cssText = 'position:fixed;bottom:calc(var(--nav-h,0px) + 16px);left:50%;transform:translateX(-50%);z-index:99998;background:var(--card2,#121C2E);color:var(--tx1,#e2e8f0);border:1px solid var(--b2,rgba(var(--accent-rgb),.3));border-radius:12px;padding:10px 18px;font-size:.75rem;font-weight:600;font-family:var(--sans,sans-serif);box-shadow:0 4px 24px rgba(0,0,0,.5);white-space:nowrap;';
       document.body.appendChild(t);
     }
     t.textContent = msg;
@@ -5519,7 +5551,7 @@ if (TRIAL_ENABLED) (function(){
       ov.id = 'sla-trial-start-overlay';
       ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto;';
       ov.innerHTML = `
-        <div style="max-width:400px;width:100%;background:#121010;border:1px solid rgba(var(--accent-rgb),.35);border-radius:20px;padding:34px 24px;text-align:center;font-family:sans-serif;color:#e2e8f0;max-height:calc(100vh - 48px);overflow-y:auto;box-shadow:0 20px 60px rgba(var(--accent-rgb),.18);">
+        <div style="max-width:400px;width:100%;background:#121C2E;border:1px solid rgba(var(--accent-rgb),.35);border-radius:20px;padding:34px 24px;text-align:center;font-family:sans-serif;color:#e2e8f0;max-height:calc(100vh - 48px);overflow-y:auto;box-shadow:0 20px 60px rgba(var(--accent-rgb),.18);">
           <div style="font-size:3rem;margin-bottom:14px;line-height:1;">🎉</div>
           <div style="display:inline-block;background:linear-gradient(135deg,var(--purple),var(--purple2));border-radius:16px;padding:14px 30px;margin-bottom:20px;">
             <div style="font-size:2.1rem;font-weight:800;color:#fff;font-family:monospace;line-height:1;">${TRIAL_DAYS} DAYS</div>
@@ -5601,9 +5633,9 @@ if (TRIAL_ENABLED) (function(){
     const regStaff = localStorage.getItem('sla_registered_staff_no') || '';
     const ov = document.createElement('div');
     ov.id = 'sla-lock-overlay';
-    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#070606;display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto;';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0A1220;display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto;';
         ov.innerHTML = `
-      <div style="max-width:380px;width:100%;background:#121010;border:1px solid rgba(var(--accent-rgb),.3);border-radius:16px;padding:28px 22px;text-align:center;font-family:sans-serif;color:#e2e8f0;max-height:calc(100vh - 48px);overflow-y:auto;">
+      <div style="max-width:380px;width:100%;background:#121C2E;border:1px solid rgba(var(--accent-rgb),.3);border-radius:16px;padding:28px 22px;text-align:center;font-family:sans-serif;color:#e2e8f0;max-height:calc(100vh - 48px);overflow-y:auto;">
         <div style="font-size:2rem;margin-bottom:10px;">🔒</div>
         <div style="font-size:1.05rem;font-weight:700;margin-bottom:4px;">Trial Period Ended</div>
         <div style="font-size:.72rem;color:#94a3b8;margin-bottom:16px;">Your ${TRIAL_DAYS}-day trial has expired.</div>
@@ -5618,7 +5650,7 @@ if (TRIAL_ENABLED) (function(){
         ${regStaff
           ? `<div id="sla-device-code" style="font-family:monospace;font-size:1.3rem;font-weight:700;letter-spacing:.1em;color:var(--purple3);background:rgba(var(--accent-rgb),.1);border:1px solid rgba(var(--accent-rgb),.25);border-radius:10px;padding:10px;margin-bottom:8px;">${regStaff}</div>`
           : `<div id="sla-device-code" style="display:none;"></div>`}
-        <input id="sla-staffno-check-input" type="text" placeholder="e.g. 17401" autocomplete="off" inputmode="text" value="${regStaff}" style="width:100%;box-sizing:border-box;background:#070606;border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:11px;color:#e2e8f0;font-family:monospace;font-size:.95rem;text-align:center;letter-spacing:.08em;margin-bottom:10px;text-transform:uppercase;">
+        <input id="sla-staffno-check-input" type="text" placeholder="e.g. 17401" autocomplete="off" inputmode="text" value="${regStaff}" style="width:100%;box-sizing:border-box;background:#0A1220;border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:11px;color:#e2e8f0;font-family:monospace;font-size:.95rem;text-align:center;letter-spacing:.08em;margin-bottom:10px;text-transform:uppercase;">
         <button id="sla-staffno-check-btn" style="width:100%;background:rgba(var(--accent-rgb),.15);border:1.5px solid rgba(var(--accent-rgb),.4);color:var(--purple3);border-radius:10px;padding:12px;font-weight:700;font-size:.85rem;cursor:pointer;">${regStaff ? 'Recheck My Staff No' : 'Save & Check My Staff No'}</button>
         <div id="sla-staffno-check-msg" style="font-size:.68rem;margin-top:10px;text-align:left;line-height:1.5;display:none;"></div>
 
@@ -5637,7 +5669,7 @@ if (TRIAL_ENABLED) (function(){
 
         <div style="font-size:.62rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px;text-align:left;">Step 4 — Enter Your Activation Key</div>
         <div style="font-size:.66rem;color:#64748b;margin-bottom:8px;text-align:left;">Only if we sent you a key. You normally will not need this — once your payment is confirmed, Step 1 above unlocks the app on its own.</div>
-        <input id="sla-key-input" type="text" placeholder="XXXX-XXXX" autocomplete="off" style="width:100%;box-sizing:border-box;background:#070606;border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:11px;color:#e2e8f0;font-family:monospace;font-size:.95rem;text-align:center;letter-spacing:.08em;margin-bottom:10px;text-transform:uppercase;">
+        <input id="sla-key-input" type="text" placeholder="XXXX-XXXX" autocomplete="off" style="width:100%;box-sizing:border-box;background:#0A1220;border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:11px;color:#e2e8f0;font-family:monospace;font-size:.95rem;text-align:center;letter-spacing:.08em;margin-bottom:10px;text-transform:uppercase;">
         <button id="sla-activate-btn" style="width:100%;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:none;border-radius:10px;padding:12px;font-weight:700;font-size:.85rem;cursor:pointer;">Activate</button>
         <div id="sla-activate-err" style="font-size:.68rem;color:#f87171;margin-top:10px;display:none;">Invalid key for this Staff No. Please check and try again.</div>
 
