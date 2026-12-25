@@ -3958,13 +3958,13 @@ function updateStatCards(){
 // the Android share-target bootstrap both call this, so PDF parsing, the
 // identity/trial check and all rendering stay in exactly one place.
 // Returns true only when a roster was actually imported.
-// No Calculate to find after an upload. Without this month's rate the crew are
+// No Calculate to find after an upload: the salary shows on top of Roster. Without this month's rate the crew are
 // left on the rate box instead.
 async function showSalaryAfterUpload() {
   const mine = state.sectors, hasRate = () => parseFloat($('dollarRate').value) > 0;
   if (!hasRate()) await fetchMonthRates();   // the owner may have just added it
   if (state.sectors !== mine || state.calculated) return;
-  if (hasRate()) $('btnCalculate').click();
+  if (hasRate()) { _stayOnRoster = true; $('btnCalculate').click(); }
   else showToast('Type the USD Rate, then tap Calculate.');
 }
 
@@ -4225,7 +4225,10 @@ $('btnHelp').addEventListener('click', () => {
 $('dollarRate').addEventListener('input', updateCalcButtonState);
 updateCalcButtonState();
 
+// Set by an upload, which works out the salary without leaving the Roster tab.
+let _stayOnRoster = false;
 $('btnCalculate').addEventListener('click', async ()=>{
+  const stay = _stayOnRoster; _stayOnRoster = false;
   const _noRate = !(parseFloat($('dollarRate').value) > 0), _noRoster = !getAllFlights().length;
   if (_noRate || _noRoster) {
     goTo('page-roster');
@@ -4245,7 +4248,7 @@ $('btnCalculate').addEventListener('click', async ()=>{
     state.calculated = true; state.viewingHistory = false;
     calculateSalary();
     updateStatCards();
-    goTo('page-home');
+    if (!stay) goTo('page-home');
   } catch(e) {
     console.error('[CALC ERROR]', e.message, e.stack);
     alert('Error: ' + e.message);
@@ -4527,7 +4530,6 @@ function showEditModal(f, title) {
     });
 
     modal.style.display = 'flex';
-    $('ef-orig').focus();
 
     $('ef-cancel').onclick = () => { modal.style.display = 'none'; resolve(null); };
     $('ef-save').onclick = () => {
