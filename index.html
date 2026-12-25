@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FlyProfit">
-<meta name="theme-color" content="#12060B">
+<meta name="theme-color" content="#070606">
 <title>FlyProfit</title>
 <link rel="manifest" href="manifest.json">
 <!-- iPhone home-screen icon. 180x180 is the size iOS actually asks for, the
@@ -44,16 +44,16 @@
   --elev1:0 1px 2px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.05);
   --elev2:0 6px 20px rgba(0,0,0,.10);
 
-  /* dark palette (default): wine, rose pink and gold */
-  --bg:#0F090C;--card:#1A1115;--card2:#22171C;--inp:#22171C;--chrome:#140C10;
-  --b0:rgba(255,255,255,.07);--b1:rgba(255,255,255,.12);--b2:rgba(222,150,170,.4);
-  --border:#33232A;
-  --purple:#98405A;--purple2:#7A3047;--purple3:#DE96AA;--accent-rgb:222,150,170;
-  --pink:#DE96AA;--cyan:#E8C3CD;--cyan2:#DE96AA;
-  --red:#F87171;--amber:#FBBF24;--green:#E3AABA;
-  --tx1:#FBF3F6;--tx2:#CFB4BE;--tx3:#A68B95;
-  --gold:#CDB083;--hero:rgba(20,9,14,.46);--hero-amt:#FFFFFF;--glass:rgba(20,10,15,.58);--glass-bar:rgba(14,7,10,.66);
-  --tint:#1C0610;
+  /* dark palette (default): black, gold and red */
+  --bg:#070606;--card:#121010;--card2:#1A1616;--inp:#1A1616;--chrome:#0C0A0A;
+  --b0:rgba(255,255,255,.07);--b1:rgba(255,255,255,.12);--b2:rgba(229,72,77,.4);
+  --border:#2E2525;
+  --purple:#B01E2E;--purple2:#861421;--purple3:#EF5A5F;--accent-rgb:239,90,95;
+  --pink:#EF5A5F;--cyan:#F2B8BA;--cyan2:#EF5A5F;
+  --red:#F87171;--amber:#FBBF24;--green:#E3C07A;
+  --tx1:#F8F5F2;--tx2:#C2B8B4;--tx3:#968B87;
+  --gold:#D9B36C;--hero:rgba(8,6,6,.46);--hero-amt:#FFFFFF;--glass:rgba(10,8,8,.58);--glass-bar:rgba(5,4,4,.68);
+  --tint:transparent;
 }
 
 /* Dark is the :root default above; light only swaps the same tokens. */
@@ -69,7 +69,7 @@
 }
 /* The trial and lock popups are always a dark box, so they keep the dark accent
    colours in light mode too — otherwise their text is dark blue on dark. */
-#sla-lock-overlay,#sla-trial-start-overlay{--purple:#98405A;--purple2:#7A3047;--purple3:#DE96AA;--accent-rgb:222,150,170;}
+#sla-lock-overlay,#sla-trial-start-overlay{--purple:#B01E2E;--purple2:#861421;--purple3:#EF5A5F;--accent-rgb:239,90,95;}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 html{font-size:115%;}
 html,body{height:100%;overflow:hidden;}
@@ -390,7 +390,7 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
 .hs-two span:last-child{text-align:right;}
 /* The gold picture behind everything; cards are glass so it shows through.
    The light theme uses the same picture turned inside out: gold on ivory. */
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(var(--tint),var(--tint)),url(bg-gold.jpg) center/cover no-repeat;background-blend-mode:screen;filter:saturate(.62) brightness(.78);}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(var(--tint),var(--tint)),url(bg-gold.jpg) center/cover no-repeat;background-blend-mode:screen;filter:contrast(1.22) brightness(.92);}
 :root[data-theme="light"] body::before{filter:invert(1) hue-rotate(180deg);opacity:.42;}
 .topbar,.bottomnav{background:var(--glass-bar);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);}
 .page .card,.page .fc,.page .fold,.page .seg,.page .empty-state{background:var(--glass);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);}
@@ -3941,7 +3941,7 @@ $('btnExportPDF').addEventListener('click', () => {
   function apply(id){
     document.documentElement.setAttribute('data-theme', id);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', id === 'light' ? '#FFFFFF' : '#19080F');
+    if (meta) meta.setAttribute('content', id === 'light' ? '#FFFFFF' : '#0C0A0A');
     try { localStorage.setItem('sla_theme', id); } catch (e) {}
     var b = document.getElementById('btnThemePick');
     if (b) {
@@ -4190,8 +4190,8 @@ $('rosterFile').addEventListener('change',async(e)=>{
     if(!ov){
       ov = document.createElement('div');
       ov.id = 'sla-share-overlay';
-      ov.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(18,6,11,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto;';
-      ov.innerHTML = '<div style="max-width:320px;width:100%;background:#1F0D15;border:1px solid rgba(var(--accent-rgb),.3);border-radius:16px;padding:26px 20px;text-align:center;font-family:sans-serif;color:#e2e8f0;max-height:calc(100vh - 48px);overflow-y:auto;">'
+      ov.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(7,6,6,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto;';
+      ov.innerHTML = '<div style="max-width:320px;width:100%;background:#121010;border:1px solid rgba(var(--accent-rgb),.3);border-radius:16px;padding:26px 20px;text-align:center;font-family:sans-serif;color:#e2e8f0;max-height:calc(100vh - 48px);overflow-y:auto;">'
         + '<div id="sla-share-ico" style="font-size:1.9rem;margin-bottom:10px;">' + uiIcon('upload') + '</div>'
         + '<div id="sla-share-msg" style="font-size:.88rem;font-weight:700;line-height:1.45;"></div>'
         + '<button id="sla-share-ok" style="display:none;width:100%;margin-top:18px;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:none;border-radius:10px;padding:11px;font-weight:700;font-size:.82rem;cursor:pointer;">OK</button>'
@@ -4764,7 +4764,7 @@ if ('serviceWorker' in navigator) {
     if (!t) {
       t = document.createElement('div');
       t.id = 'sla-update-toast';
-      t.style.cssText = 'position:fixed;bottom:calc(var(--nav-h,0px) + 16px);left:50%;transform:translateX(-50%);z-index:99998;background:var(--card2,#1F0D15);color:var(--tx1,#e2e8f0);border:1px solid var(--b2,rgba(var(--accent-rgb),.3));border-radius:12px;padding:10px 18px;font-size:.75rem;font-weight:600;font-family:var(--sans,sans-serif);box-shadow:0 4px 24px rgba(0,0,0,.5);white-space:nowrap;';
+      t.style.cssText = 'position:fixed;bottom:calc(var(--nav-h,0px) + 16px);left:50%;transform:translateX(-50%);z-index:99998;background:var(--card2,#121010);color:var(--tx1,#e2e8f0);border:1px solid var(--b2,rgba(var(--accent-rgb),.3));border-radius:12px;padding:10px 18px;font-size:.75rem;font-weight:600;font-family:var(--sans,sans-serif);box-shadow:0 4px 24px rgba(0,0,0,.5);white-space:nowrap;';
       document.body.appendChild(t);
     }
     t.textContent = msg;
@@ -5519,7 +5519,7 @@ if (TRIAL_ENABLED) (function(){
       ov.id = 'sla-trial-start-overlay';
       ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto;';
       ov.innerHTML = `
-        <div style="max-width:400px;width:100%;background:#1F0D15;border:1px solid rgba(var(--accent-rgb),.35);border-radius:20px;padding:34px 24px;text-align:center;font-family:sans-serif;color:#e2e8f0;max-height:calc(100vh - 48px);overflow-y:auto;box-shadow:0 20px 60px rgba(var(--accent-rgb),.18);">
+        <div style="max-width:400px;width:100%;background:#121010;border:1px solid rgba(var(--accent-rgb),.35);border-radius:20px;padding:34px 24px;text-align:center;font-family:sans-serif;color:#e2e8f0;max-height:calc(100vh - 48px);overflow-y:auto;box-shadow:0 20px 60px rgba(var(--accent-rgb),.18);">
           <div style="font-size:3rem;margin-bottom:14px;line-height:1;">🎉</div>
           <div style="display:inline-block;background:linear-gradient(135deg,var(--purple),var(--purple2));border-radius:16px;padding:14px 30px;margin-bottom:20px;">
             <div style="font-size:2.1rem;font-weight:800;color:#fff;font-family:monospace;line-height:1;">${TRIAL_DAYS} DAYS</div>
@@ -5601,9 +5601,9 @@ if (TRIAL_ENABLED) (function(){
     const regStaff = localStorage.getItem('sla_registered_staff_no') || '';
     const ov = document.createElement('div');
     ov.id = 'sla-lock-overlay';
-    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#12060B;display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto;';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#070606;display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto;';
         ov.innerHTML = `
-      <div style="max-width:380px;width:100%;background:#1F0D15;border:1px solid rgba(var(--accent-rgb),.3);border-radius:16px;padding:28px 22px;text-align:center;font-family:sans-serif;color:#e2e8f0;max-height:calc(100vh - 48px);overflow-y:auto;">
+      <div style="max-width:380px;width:100%;background:#121010;border:1px solid rgba(var(--accent-rgb),.3);border-radius:16px;padding:28px 22px;text-align:center;font-family:sans-serif;color:#e2e8f0;max-height:calc(100vh - 48px);overflow-y:auto;">
         <div style="font-size:2rem;margin-bottom:10px;">🔒</div>
         <div style="font-size:1.05rem;font-weight:700;margin-bottom:4px;">Trial Period Ended</div>
         <div style="font-size:.72rem;color:#94a3b8;margin-bottom:16px;">Your ${TRIAL_DAYS}-day trial has expired.</div>
@@ -5618,7 +5618,7 @@ if (TRIAL_ENABLED) (function(){
         ${regStaff
           ? `<div id="sla-device-code" style="font-family:monospace;font-size:1.3rem;font-weight:700;letter-spacing:.1em;color:var(--purple3);background:rgba(var(--accent-rgb),.1);border:1px solid rgba(var(--accent-rgb),.25);border-radius:10px;padding:10px;margin-bottom:8px;">${regStaff}</div>`
           : `<div id="sla-device-code" style="display:none;"></div>`}
-        <input id="sla-staffno-check-input" type="text" placeholder="e.g. 17401" autocomplete="off" inputmode="text" value="${regStaff}" style="width:100%;box-sizing:border-box;background:#12060B;border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:11px;color:#e2e8f0;font-family:monospace;font-size:.95rem;text-align:center;letter-spacing:.08em;margin-bottom:10px;text-transform:uppercase;">
+        <input id="sla-staffno-check-input" type="text" placeholder="e.g. 17401" autocomplete="off" inputmode="text" value="${regStaff}" style="width:100%;box-sizing:border-box;background:#070606;border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:11px;color:#e2e8f0;font-family:monospace;font-size:.95rem;text-align:center;letter-spacing:.08em;margin-bottom:10px;text-transform:uppercase;">
         <button id="sla-staffno-check-btn" style="width:100%;background:rgba(var(--accent-rgb),.15);border:1.5px solid rgba(var(--accent-rgb),.4);color:var(--purple3);border-radius:10px;padding:12px;font-weight:700;font-size:.85rem;cursor:pointer;">${regStaff ? 'Recheck My Staff No' : 'Save & Check My Staff No'}</button>
         <div id="sla-staffno-check-msg" style="font-size:.68rem;margin-top:10px;text-align:left;line-height:1.5;display:none;"></div>
 
@@ -5637,7 +5637,7 @@ if (TRIAL_ENABLED) (function(){
 
         <div style="font-size:.62rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px;text-align:left;">Step 4 — Enter Your Activation Key</div>
         <div style="font-size:.66rem;color:#64748b;margin-bottom:8px;text-align:left;">Only if we sent you a key. You normally will not need this — once your payment is confirmed, Step 1 above unlocks the app on its own.</div>
-        <input id="sla-key-input" type="text" placeholder="XXXX-XXXX" autocomplete="off" style="width:100%;box-sizing:border-box;background:#12060B;border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:11px;color:#e2e8f0;font-family:monospace;font-size:.95rem;text-align:center;letter-spacing:.08em;margin-bottom:10px;text-transform:uppercase;">
+        <input id="sla-key-input" type="text" placeholder="XXXX-XXXX" autocomplete="off" style="width:100%;box-sizing:border-box;background:#070606;border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:11px;color:#e2e8f0;font-family:monospace;font-size:.95rem;text-align:center;letter-spacing:.08em;margin-bottom:10px;text-transform:uppercase;">
         <button id="sla-activate-btn" style="width:100%;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:none;border-radius:10px;padding:12px;font-weight:700;font-size:.85rem;cursor:pointer;">Activate</button>
         <div id="sla-activate-err" style="font-size:.68rem;color:#f87171;margin-top:10px;display:none;">Invalid key for this Staff No. Please check and try again.</div>
 
