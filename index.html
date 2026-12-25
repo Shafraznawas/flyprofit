@@ -4900,6 +4900,7 @@ window._slaShowTrialStartIfFirst = function(){};
     state.category = pickedCat;
     localStorage.setItem('sla_category', pickedCat);
     updateCatUI();
+    calcSoon();   // the salary on screen follows the new category
     overlay.style.display = 'none';
     window._slaShowTrialStartIfFirst();
   });
