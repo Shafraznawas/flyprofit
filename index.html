@@ -45,15 +45,15 @@
   --elev2:0 6px 20px rgba(0,0,0,.10);
 
   /* dark palette (default): wine, rose pink and gold */
-  --bg:#12060B;--card:#1F0D15;--card2:#29121D;--inp:#29121D;--chrome:#19080F;
-  --b0:rgba(255,255,255,.07);--b1:rgba(255,255,255,.12);--b2:rgba(255,111,160,.4);
-  --border:#3D1C2B;
-  --purple:#C81E5B;--purple2:#9C1446;--purple3:#FF7DAA;--accent-rgb:255,111,160;
-  --pink:#FF7DAA;--cyan:#FFB7CD;--cyan2:#FF7DAA;
-  --red:#F87171;--amber:#FBBF24;--green:#FF9DBD;
+  --bg:#0F090C;--card:#1A1115;--card2:#22171C;--inp:#22171C;--chrome:#140C10;
+  --b0:rgba(255,255,255,.07);--b1:rgba(255,255,255,.12);--b2:rgba(222,150,170,.4);
+  --border:#33232A;
+  --purple:#98405A;--purple2:#7A3047;--purple3:#DE96AA;--accent-rgb:222,150,170;
+  --pink:#DE96AA;--cyan:#E8C3CD;--cyan2:#DE96AA;
+  --red:#F87171;--amber:#FBBF24;--green:#E3AABA;
   --tx1:#FBF3F6;--tx2:#CFB4BE;--tx3:#A68B95;
-  --gold:#E0B878;--hero:rgba(30,6,16,.36);--hero-amt:#FFFFFF;--glass:rgba(34,8,18,.44);--glass-bar:rgba(20,4,11,.55);
-  --tint:#3A0018;
+  --gold:#CDB083;--hero:rgba(20,9,14,.46);--hero-amt:#FFFFFF;--glass:rgba(20,10,15,.58);--glass-bar:rgba(14,7,10,.66);
+  --tint:#1C0610;
 }
 
 /* Dark is the :root default above; light only swaps the same tokens. */
@@ -69,7 +69,7 @@
 }
 /* The trial and lock popups are always a dark box, so they keep the dark accent
    colours in light mode too — otherwise their text is dark blue on dark. */
-#sla-lock-overlay,#sla-trial-start-overlay{--purple:#C81E5B;--purple2:#9C1446;--purple3:#FF7DAA;--accent-rgb:255,111,160;}
+#sla-lock-overlay,#sla-trial-start-overlay{--purple:#98405A;--purple2:#7A3047;--purple3:#DE96AA;--accent-rgb:222,150,170;}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 html{font-size:115%;}
 html,body{height:100%;overflow:hidden;}
@@ -390,7 +390,7 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
 .hs-two span:last-child{text-align:right;}
 /* The gold picture behind everything; cards are glass so it shows through.
    The light theme uses the same picture turned inside out: gold on ivory. */
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(var(--tint),var(--tint)),url(bg-gold.jpg) center/cover no-repeat;background-blend-mode:screen;}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(var(--tint),var(--tint)),url(bg-gold.jpg) center/cover no-repeat;background-blend-mode:screen;filter:saturate(.62) brightness(.78);}
 :root[data-theme="light"] body::before{filter:invert(1) hue-rotate(180deg);opacity:.42;}
 .topbar,.bottomnav{background:var(--glass-bar);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);}
 .page .card,.page .fc,.page .fold,.page .seg,.page .empty-state{background:var(--glass);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);}
