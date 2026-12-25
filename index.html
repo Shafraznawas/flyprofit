@@ -52,7 +52,7 @@
   --pink:#3DDC97;--cyan:#7FD9B3;--cyan2:#3DDC97;
   --red:#F87171;--amber:#FBBF24;--green:#34D399;
   --tx1:#F2F7F4;--tx2:#A9BDB2;--tx3:#7E9589;
-  --gold:#D3B272;--hero:#0D241A;--hero-amt:#FFFFFF;--note:#3DDC97;--note-op:.17;
+  --gold:#D3B272;--hero:rgba(6,18,12,.36);--hero-amt:#FFFFFF;--glass:rgba(8,20,14,.44);--glass-bar:rgba(4,11,8,.55);
 }
 
 /* Dark is the :root default above; light only swaps the same tokens. */
@@ -64,7 +64,7 @@
   --pink:#047857;--cyan:#047857;--cyan2:#047857;
   --red:#DC2626;--amber:#B45309;--green:#047857;
   --tx1:#0C1F16;--tx2:#3F5A4D;--tx3:#586F64;
-  --gold:#80611C;--hero:#FFFDF6;--hero-amt:#06402A;--note:#047857;--note-op:.13;
+  --gold:#80611C;--hero:rgba(255,253,246,.7);--hero-amt:#06402A;--glass:rgba(255,255,255,.72);--glass-bar:rgba(255,255,255,.76);
 }
 /* The trial and lock popups are always a dark box, so they keep the dark accent
    colours in light mode too — otherwise their text is dark blue on dark. */
@@ -387,12 +387,17 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
 .hs-two{display:flex;justify-content:space-between;padding:0 2px;font-size:.68rem;color:var(--tx3);}
 .hs-two b{display:block;font-size:1.3rem;color:var(--tx1);font-weight:600;}
 .hs-two span:last-child{text-align:right;}
-/* Banknotes drifting behind Home. Decoration only: it never takes a tap. */
-.money-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:var(--note-op);}
-.money-bg i{position:absolute;top:-60px;width:64px;height:32px;border:1px solid var(--note);border-radius:3px;box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px var(--note);animation:note-drift 17s linear infinite;}
-.money-bg i::after{content:"";position:absolute;left:50%;top:50%;width:13px;height:17px;margin:-9px 0 0 -7px;border:1px solid var(--note);border-radius:50%;}
-@keyframes note-drift{from{transform:translateY(0) rotate(var(--r));}to{transform:translateY(115vh) rotate(calc(var(--r) + 50deg));}}
-@media(prefers-reduced-motion:reduce){.money-bg{display:none;}}
+/* The gold picture behind everything; cards are glass so it shows through.
+   The light theme uses the same picture turned inside out: gold on ivory. */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(bg-gold.jpg) center/cover no-repeat;}
+:root[data-theme="light"] body::before{filter:invert(1) hue-rotate(180deg);opacity:.42;}
+.topbar,.bottomnav{background:var(--glass-bar);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);}
+.page .card,.page .fc,.page .fold,.page .seg,.page .empty-state{background:var(--glass);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);}
+.page .card-head{background:var(--b0);}
+.last-sal,#page-home .net-hero,#page-gauge .net-hero,.home-stats{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);}
+.home-stats{padding:var(--sp4);border-radius:var(--r-md);background:var(--glass);border:1px solid var(--b0);}
+.scroll-area{background:transparent;}
+</style>
 </style>
 </head>
 <body>
@@ -421,7 +426,6 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
 
   <!-- PAGE 1: ROSTER (first = most used) -->
   <div class="page active" id="page-roster">
-    <div class="money-bg" aria-hidden="true"><i style="left:6%;--r:-18deg;animation-delay:0s"></i><i style="left:72%;--r:22deg;animation-delay:-3.5s"></i><i style="left:40%;--r:-8deg;animation-delay:-7s"></i><i style="left:16%;--r:30deg;animation-delay:-10.5s"></i><i style="left:82%;--r:-30deg;animation-delay:-13.5s"></i><i style="left:56%;--r:14deg;animation-delay:-15s"></i></div>
     <button type="button" class="last-sal" id="lastSalary" style="display:none;"></button>
     <div class="home-stats" id="homeStats" style="display:none;"></div>
     <!-- Only for a roster whose month has no shared dollar rate yet. -->
@@ -664,7 +668,7 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
   </div>
 </div>
 <!-- CATEGORY PICKER OVERLAY (shown on first launch only) -->
-<div id="category-overlay" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:20px;overflow-y:auto;">
+<div id="category-overlay" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.88);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:20px;overflow-y:auto;">
   <div style="background:var(--card);border:1px solid var(--b1);border-radius:20px;max-width:360px;width:100%;padding:28px 22px;box-shadow:0 12px 48px rgba(0,0,0,.6);max-height:calc(100vh - 40px);overflow-y:auto;">
     <div style="text-align:center;margin-bottom:18px;">
       <div style="font-size:32px;margin-bottom:6px;color:var(--purple3);"><svg class="ic" aria-hidden="true"><use href="#i-plane"/></svg></div>
