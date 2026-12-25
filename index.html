@@ -349,6 +349,12 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
 .own-row b{display:block;font-size:.86rem;color:var(--tx1);overflow-wrap:anywhere;}
 .own-row small{display:block;font-size:.72rem;line-height:1.45;color:var(--tx2);margin-top:2px;}
 .own-row .act-btn{flex:none;padding:10px 13px;min-height:44px;font-size:.76rem;}
+.own-btns{flex:none;display:flex;flex-direction:column;gap:6px;}
+.own-btns a{text-decoration:none;}
+.trial-note{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:var(--sp3);font-size:.8rem;line-height:1.45;color:var(--tx2);}
+.trial-note button{flex:none;border:none;border-radius:12px;padding:13px 18px;min-height:44px;background:var(--gold);color:#1d1400;font-family:var(--sans);font-size:.85rem;font-weight:700;cursor:pointer;}
+.trial-note.soon{justify-content:space-between;padding:14px 16px;background:var(--card);border:1px solid var(--gold);border-radius:var(--r-lg);}
+.trial-note b{display:block;font-size:.92rem;color:var(--tx1);}
 .own-msg{min-height:1.5em;font-size:.76rem;line-height:1.5;margin-bottom:8px;}
 /* Salary picture */
 .sp{padding:15px 16px;}
@@ -492,6 +498,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <div class="page active" id="page-roster">
     <div class="sky-top" aria-hidden="true"></div>
     <button type="button" class="last-sal" id="lastSalary" style="display:none;"></button>
+    <div class="trial-note" id="trialNote" style="display:none;"></div>
     <div class="home-stats" id="homeStats" style="display:none;"></div>
     <!-- Only for a roster whose month has no shared dollar rate yet. -->
     <div class="card" id="rateCard" style="display:none;">
@@ -758,6 +765,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <div style="font-size:10.5px;color:var(--tx3);line-height:1.55;margin-bottom:7px;">This is how FlyProfit knows you. It keeps your account yours if you change phone or browser.</div>
       <input id="catStaffNo" type="text" inputmode="text" autocomplete="off" placeholder="e.g. 12345" style="width:100%;box-sizing:border-box;background:var(--inp);border:1.5px solid var(--b1);border-radius:12px;padding:12px;color:var(--tx1);font-family:var(--sans);font-size:14px;text-align:center;letter-spacing:.06em;text-transform:uppercase;">
       <div id="catStaffNoErr" style="font-size:10.5px;color:var(--red);margin-top:6px;display:none;">Please enter your Staff No (4–7 digits).</div>
+      <label for="catPhone" style="display:block;font-size:11.5px;font-weight:700;color:var(--tx1);margin:14px 0 4px;">WhatsApp number (optional)</label>
+      <div style="font-size:10.5px;color:var(--tx3);line-height:1.55;margin-bottom:7px;">Only so FlyProfit can help you and remind you before your free days end.</div>
+      <input id="catPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07X XXX XXXX" style="width:100%;box-sizing:border-box;background:var(--inp);border:1.5px solid var(--b1);border-radius:12px;padding:12px;color:var(--tx1);font-family:var(--sans);font-size:16px;text-align:center;letter-spacing:.04em;">
+      <div id="catPhoneErr" style="font-size:10.5px;color:var(--red);margin-top:6px;display:none;">Please check the number, or leave it empty.</div>
     </div>
     <button id="btnCategoryConfirm" disabled style="width:100%;background:var(--purple);color:#fff;border:none;border-radius:12px;padding:13px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:var(--sans);opacity:.4;transition:opacity .2s;">Confirm &amp; Open Calculator</button>
   </div>
@@ -3745,7 +3756,18 @@ function renderOwnerCrew() {
       !p.paid && p.blocked ? 'tried ' + p.blocked + (p.blocked === 1 ? ' time' : ' times') + ' after it ended' : ''].filter(Boolean).join(' · ');
     btn.type = 'button'; btn.className = 'act-btn' + (p.paid ? '' : ' pur'); btn.textContent = p.paid ? 'Undo' : 'Mark paid';
     btn.addEventListener('click', () => setOwnerPaid(p, btn));
-    who.append(name, info); row.append(who, btn); list.append(row);
+    const btns = document.createElement('div');
+    btns.className = 'own-btns';
+    btns.append(btn);
+    if (p.phone) {
+      const wa = document.createElement('a');
+      wa.className = 'act-btn'; wa.textContent = 'WhatsApp'; wa.target = '_blank'; wa.rel = 'noopener';
+      wa.href = `https://wa.me/${p.phone}?text=` + encodeURIComponent(p.paid ? 'Hi! This is FlyProfit. ' : (p.daysLeft > 0
+        ? `Hi! Your FlyProfit free trial ends in ${p.daysLeft} ${p.daysLeft === 1 ? 'day' : 'days'}. ` : 'Hi! Your FlyProfit free trial has ended. ')
+        + 'Pay Rs 3,500 one time and check your salary for life. Open the app to see how to pay: https://flyprofit.vercel.app');
+      btns.append(wa);
+    }
+    who.append(name, info); row.append(who, btns); list.append(row);
   });
 }
 
@@ -4888,13 +4910,18 @@ window._slaShowTrialStartIfFirst = function(){};
         return;
       }
       if (snErr) snErr.style.display = 'none';
+      const phone = $('catPhone').value.replace(/\D/g, '');
+      const phoneBad = !!$('catPhone').value.trim() && (phone.length < 9 || phone.length > 15);
+      $('catPhoneErr').style.display = phoneBad ? 'block' : 'none';
+      if (phoneBad) { $('catPhone').focus(); return; }
+      if (phone) localStorage.setItem('sla_contact_pending', phone);
       localStorage.setItem('sla_registered_staff_no', typed);
       // Ask the server about it straight away, so a returning crew member who
       // is already past their trial is locked on this first open rather than
       // getting a free run until their next upload. A typed Staff No can only
       // ever RAISE the day count — the clock is max(local elapsed, server
       // days) — so a wrong guess can never buy anyone extra time.
-      if (typeof checkStaffTrial === 'function') checkStaffTrial(typed, '');
+      if (typeof checkStaffTrial === 'function') checkStaffTrial(typed, '').then(sendContact);
     }
 
     state.category = pickedCat;
@@ -5484,6 +5511,7 @@ function checkStaffTrial(staffNo, name) {
         // payment — activate this device and clear a lock overlay if one is
         // showing right now.
         localStorage.setItem('sla_licensed', '1');
+        $('trialNote').style.display = 'none';
         const ov = document.getElementById('sla-lock-overlay');
         if (ov) { ov.remove(); document.body.style.overflow = ''; showToast('FlyProfit is activated. Thank you!'); }
       } else if (localStorage.getItem('sla_licensed') === '1') {
@@ -5565,6 +5593,17 @@ async function checkDeviceTrialGate() {
   return { allowed: true };
 }
 
+// The optional WhatsApp number. Sent after the Staff No is known to the server,
+// tried again on the next open if there was no internet, then forgotten here.
+function sendContact() {
+  const phone = localStorage.getItem('sla_contact_pending'), staffNo = localStorage.getItem('sla_registered_staff_no');
+  if (!phone || !staffNo) return;
+  fetch(PING_URL, { method: 'POST', body: JSON.stringify({ action: 'contact', staffNo, phone, code: _deviceCode() }) })
+    .then(r => r.json())
+    .then(d => { if (d && (d.ok || d.error === 'bad number')) localStorage.removeItem('sla_contact_pending'); })
+    .catch(() => {});
+}
+
 // Fire the server trial check on every app open too (not only on upload) —
 // a locked user can't upload, so this is the path their Sheet unlock
 // arrives through after they pay. Also runs while already licensed (not
@@ -5574,7 +5613,7 @@ async function checkDeviceTrialGate() {
 (function() {
   if (localStorage.getItem('sla_owner_whitelisted') === '1') return;
   const reg = localStorage.getItem('sla_registered_staff_no');
-  if (reg) checkStaffTrial(reg, localStorage.getItem('sla_registered_name') || '');
+  if (reg) checkStaffTrial(reg, localStorage.getItem('sla_registered_name') || '').then(sendContact);
   else checkDeviceTrial();
 })();
 
@@ -5753,15 +5792,31 @@ if (TRIAL_ENABLED) (function(){
   // function declaration, so referencing it from here is safe.
   window._slaHandleServerTrialCheck = function(days, trialDaysForThis) {
     const td = trialDaysForThis || TRIAL_DAYS;
-    if (days >= td && localStorage.getItem('sla_licensed') !== '1') showLock();
+    if (localStorage.getItem('sla_licensed') === '1') return;
+    if (days >= td) showLock(); else showTrialNote(td - Math.max(days, realElapsedDays));
   };
 
-  if (elapsedDays < TRIAL_DAYS) return; // still inside trial window — do nothing
+  // A quiet line from day 1, a card with "Pay now" for the last 3 days.
+  function showTrialNote(left) {
+    const el = document.getElementById('trialNote');
+    if (left < 1) { el.style.display = 'none'; return; }
+    const days = left + (left === 1 ? ' free day left' : ' free days left');
+    el.className = 'trial-note' + (left <= 3 ? ' soon' : '');
+    el.innerHTML = left <= 3 ? `<span><b>${days}</b>Pay once, Rs 3,500. Use it for life.</span><button type="button">Pay now</button>` : days;
+    if (left <= 3) el.querySelector('button').addEventListener('click', () => showLock(true));
+    el.style.display = '';
+  }
+
+  if (elapsedDays < TRIAL_DAYS) { showTrialNote(TRIAL_DAYS - elapsedDays); return; } // still inside trial window
 
   // ---- Trial expired: show the lock screen (code already computed above) ----
 
-  function showLock() {
-    if (document.getElementById('sla-lock-overlay')) return;
+  // early = opened by "Pay now" while free days are left: same steps, but it
+  // can be closed. The real lock takes its place if the trial is over.
+  function showLock(early) {
+    const open = document.getElementById('sla-lock-overlay');
+    if (open && (early || !open.dataset.early)) return;
+    if (open) open.remove();
     // Prefer the Staff No (unique per person — survives reinstall and new
     // phones, and its key can't be shared between same-model devices the
     // way device-code keys could). Falls back to the device code only when
@@ -5769,18 +5824,19 @@ if (TRIAL_ENABLED) (function(){
     const regStaff = localStorage.getItem('sla_registered_staff_no') || '';
     const ov = document.createElement('div');
     ov.id = 'sla-lock-overlay';
+    if (early) ov.dataset.early = '1';
     ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0A1220;display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto;';
         ov.innerHTML = `
       <div style="max-width:380px;width:100%;background:#121C2E;border:1px solid rgba(var(--accent-rgb),.3);border-radius:16px;padding:28px 22px;text-align:center;font-family:sans-serif;color:#e2e8f0;max-height:calc(100vh - 48px);overflow-y:auto;">
-        <div style="font-size:2rem;margin-bottom:8px;">🔒</div>
-        <div style="font-size:1.1rem;font-weight:700;margin-bottom:14px;">Your free trial has ended</div>
+        ${early ? '' : '<div style="font-size:2rem;margin-bottom:8px;">🔒</div>'}
+        <div style="font-size:1.1rem;font-weight:700;margin-bottom:14px;">${early ? 'Keep FlyProfit' : 'Your free trial has ended'}</div>
         <div style="background:rgba(245,158,11,.12);border:1.5px solid rgba(245,158,11,.5);border-radius:14px;padding:14px;margin-bottom:18px;">
           <div style="font-size:1.4rem;font-weight:800;color:#fbbf24;">LKR 3,500</div>
           <div style="font-size:.85rem;font-weight:600;color:#fcd34d;margin-top:2px;">Pay once. Use it for life.</div>
         </div>
 
         ${regStaff ? `<div style="font-size:.9rem;">Your Staff No: <strong id="sla-device-code">${regStaff}</strong></div>` : ''}
-        <details ${regStaff ? '' : 'open'} style="margin:4px 0 18px;">
+        <details ${regStaff ? '' : 'open'} style="margin:4px 0 18px;${early && regStaff ? 'display:none;' : ''}">
           <summary style="font-size:.8rem;color:#a9b8d0;padding:10px 0;cursor:pointer;">${regStaff ? 'Wrong number? Change it' : 'Type your Staff No first'}</summary>
           <input id="sla-staffno-check-input" type="text" aria-label="Staff No" placeholder="e.g. 12345" autocomplete="off" value="${regStaff}" style="width:100%;box-sizing:border-box;background:#0A1220;border:1.5px solid rgba(255,255,255,.2);border-radius:10px;padding:12px;color:#e2e8f0;font-size:1rem;text-align:center;letter-spacing:.06em;margin-bottom:8px;text-transform:uppercase;">
           <button id="sla-staffno-check-btn" style="width:100%;background:transparent;border:1.5px solid rgba(255,255,255,.3);color:#e2e8f0;border-radius:10px;padding:13px;font-weight:700;font-size:.88rem;cursor:pointer;">Save my Staff No</button>
@@ -5808,6 +5864,7 @@ if (TRIAL_ENABLED) (function(){
           <div id="sla-activate-err" style="font-size:.8rem;color:#f87171;margin-top:10px;display:none;"></div>
         </details>
 
+        ${early ? '<button id="sla-pay-close" style="width:100%;background:transparent;border:none;color:#cbd5e1;padding:14px;margin-top:6px;font-weight:700;font-size:.9rem;cursor:pointer;">Not now</button>' : ''}
         <div style="font-size:.68rem;color:#8494ad;margin-top:12px;">Support ref: ${code}</div>
       </div>`;
     
@@ -5821,6 +5878,7 @@ document.body.appendChild(ov);
     );
     document.getElementById('sla-wa-btn').href = 'https://wa.me/' + OWNER_WHATSAPP + '?text=' + waMsg;
 
+    if (early) document.getElementById('sla-pay-close').addEventListener('click', () => { ov.remove(); document.body.style.overflow = ''; });
     document.getElementById('sla-copy-btn').addEventListener('click', async function() {
       try { await navigator.clipboard.writeText('0100156342010'); this.textContent = 'Copied'; }
       catch (e) { this.textContent = 'Hold to copy'; }
@@ -5891,7 +5949,7 @@ document.body.appendChild(ov);
       if (regStaff !== typed) {
         ov.remove();
         document.body.style.overflow = '';
-        showLock();
+        showLock(early);
       }
       const msgEl = document.getElementById('sla-staffno-check-msg');
       if (msgEl) {
@@ -5973,7 +6031,7 @@ document.body.appendChild(ov);
   }
 
   if (document.body) showLock();
-  else document.addEventListener('DOMContentLoaded', showLock);
+  else document.addEventListener('DOMContentLoaded', () => showLock());
 })();
 </script>
 </body>
