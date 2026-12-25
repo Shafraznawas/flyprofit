@@ -340,6 +340,15 @@ table.flights td{padding:8px;border-bottom:1px solid rgba(255,255,255,.04);}
 /* Owner page */
 .own-wrap{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.72);align-items:center;justify-content:center;padding:20px;overflow-y:auto;}
 .own-box{width:100%;max-width:360px;background:var(--card);border:1px solid var(--b1);border-radius:20px;padding:20px 18px;}
+.own-tabs{display:flex;gap:4px;padding:4px;margin-bottom:12px;background:var(--card2);border:1px solid var(--b0);border-radius:12px;}
+.own-tabs button{flex:1;border:none;background:transparent;color:var(--tx2);font-family:var(--sans);font-size:.8rem;font-weight:600;padding:12px 4px;border-radius:9px;cursor:pointer;}
+.own-tabs button.on{background:rgba(var(--accent-rgb),.18);color:var(--tx1);}
+.own-list{max-height:46vh;overflow-y:auto;margin-bottom:12px;}
+.own-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--b0);}
+.own-row>span{flex:1;min-width:0;}
+.own-row b{display:block;font-size:.86rem;color:var(--tx1);overflow-wrap:anywhere;}
+.own-row small{display:block;font-size:.72rem;line-height:1.45;color:var(--tx2);margin-top:2px;}
+.own-row .act-btn{flex:none;padding:10px 13px;min-height:44px;font-size:.76rem;}
 .own-msg{min-height:1.5em;font-size:.76rem;line-height:1.5;margin-bottom:8px;}
 /* Salary picture */
 .sp{padding:15px 16px;}
@@ -844,20 +853,29 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     </div>
   </div>
 </div>
-<!-- OWNER PAGE: dollar rate for all crew (5 taps on the logo, on the owner's own phone) -->
+<!-- OWNER PAGE: who paid, and the dollar rate for all crew (5 taps on the logo, on the owner's own phone) -->
 <div id="owner-overlay" class="own-wrap" style="display:none;">
-  <form class="own-box" id="ownForm">
-    <div class="sp-title">Dollar rate for all crew</div>
-    <div class="field"><label for="ownMonth">Month</label><select id="ownMonth"></select><div class="hint" id="ownNow"></div></div>
-    <div class="field"><label for="ownRate">USD Rate (LKR)</label><input type="number" id="ownRate" step="0.01" inputmode="decimal" placeholder="e.g. 318.56"></div>
-    <div class="own-msg" id="ownMsg" role="status"></div>
-    <div class="action-row"><button type="button" class="act-btn" id="btnOwnClose">Close</button><button type="submit" class="act-btn pur" id="btnOwnSave">Save for all crew</button></div>
-  </form>
+  <div class="own-box">
+    <div class="own-tabs" id="ownTabs"><button type="button" data-own="crew" class="on">Crew</button><button type="button" data-own="rate">Dollar rate</button></div>
+    <div id="ownCrew">
+      <div class="field"><label for="ownFind">Find crew</label><input type="search" id="ownFind" autocomplete="off" placeholder="Staff No or name"></div>
+      <div class="own-tabs" id="ownGroups"></div>
+      <div class="own-list" id="ownList"></div>
+      <div class="own-msg" id="ownCrewMsg" role="status"></div>
+      <button type="button" class="act-btn" data-own-close style="width:100%;">Close</button>
+    </div>
+    <form id="ownForm" style="display:none;">
+      <div class="field"><label for="ownMonth">Month</label><select id="ownMonth"></select><div class="hint" id="ownNow"></div></div>
+      <div class="field"><label for="ownRate">USD Rate (LKR)</label><input type="number" id="ownRate" step="0.01" inputmode="decimal" placeholder="e.g. 318.56"></div>
+      <div class="own-msg" id="ownMsg" role="status"></div>
+      <div class="action-row"><button type="button" class="act-btn" data-own-close>Close</button><button type="submit" class="act-btn pur" id="btnOwnSave">Save for all crew</button></div>
+    </form>
+  </div>
 </div>
 <!-- STYLED CONFIRM MODAL -->
 <div id="confirm-modal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px;overflow-y:auto;">
   <div style="background:var(--card);border:1px solid var(--b1);border-radius:18px;max-width:320px;width:100%;padding:24px 20px;box-shadow:0 12px 48px rgba(0,0,0,.6);max-height:calc(100vh - 40px);overflow-y:auto;">
-    <div id="confirm-modal-msg" style="font-size:.92rem;font-weight:600;color:var(--tx1);text-align:center;margin-bottom:22px;line-height:1.5;"></div>
+    <div id="confirm-modal-msg" style="font-size:.92rem;font-weight:600;color:var(--tx1);text-align:center;margin-bottom:22px;line-height:1.5;white-space:pre-line;"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
       <button id="confirm-no" style="padding:13px;border-radius:12px;border:1.5px solid var(--b2);background:transparent;color:var(--tx2);font-size:.85rem;font-weight:700;cursor:pointer;font-family:var(--sans);">No</button>
       <button id="confirm-yes" style="padding:13px;border-radius:12px;border:none;background:var(--purple);color:#fff;font-size:.85rem;font-weight:700;cursor:pointer;font-family:var(--sans);">Yes</button>
@@ -3649,7 +3667,7 @@ async function restoreBackup(file) {
   location.reload();
 }
 
-// ---------- Owner page: this month's dollar rate ----------
+// ---------- Owner page: crew list, mark paid, and the month's dollar rate ----------
 // Opened with 5 quick taps on the logo, only on a phone registered to the
 // owner's Staff No. The Sheet script checks that again from its own Devices
 // tab, because anything decided in this public file can be got around.
@@ -3675,6 +3693,75 @@ function openOwnerPage() {
   showOwnerRate();
   $('ownRate').value = ''; $('ownMsg').textContent = '';
   $('owner-overlay').style.display = 'flex';
+  showOwnerTab('crew');
+  loadOwnerCrew();
+}
+
+function showOwnerTab(tab) {
+  document.querySelectorAll('#ownTabs button').forEach(b => b.classList.toggle('on', b.dataset.own === tab));
+  $('ownCrew').style.display = tab === 'crew' ? '' : 'none';
+  $('ownForm').style.display = tab === 'rate' ? '' : 'none';
+}
+
+// Kept in memory only, never saved on the phone.
+let _ownPeople = [], _ownGroup = 'ended';
+const OWN_GROUPS = [['ended', 'Ended'], ['trial', 'On trial'], ['paid', 'Paid']];
+const _ownGroupOf = p => p.paid ? 'paid' : p.daysLeft > 0 ? 'trial' : 'ended';
+const _ownPost = body => fetch(PING_URL, { method: 'POST', body: JSON.stringify({ ...body, code: _deviceCode() }) }).then(r => r.json());
+function _ownCrewSay(text, ok) { $('ownCrewMsg').textContent = text; $('ownCrewMsg').style.color = ok ? 'var(--green)' : 'var(--red)'; }
+
+async function loadOwnerCrew() {
+  _ownPeople = []; $('ownFind').value = ''; $('ownGroups').innerHTML = '';
+  _ownCrewSay('', true);
+  $('ownList').textContent = 'Loading…';
+  try {
+    const d = await _ownPost({ action: 'people' });
+    if (d && d.ok) { _ownPeople = d.people; renderOwnerCrew(); return; }
+    $('ownList').textContent = '';
+    _ownCrewSay(d && d.error === 'Not understood.' ? 'The Sheet needs the new script first.' : (d && d.error) || 'Could not load. Please try again.');
+  } catch (e) {
+    $('ownList').textContent = '';
+    _ownCrewSay('Could not load. Check your internet.');
+  }
+}
+
+function renderOwnerCrew() {
+  const find = $('ownFind').value.trim().toLowerCase();
+  const day = d => d ? Number(d.slice(8)) + ' ' + MONTH_NAMES[Number(d.slice(5, 7)) - 1].slice(0, 3) : '';
+  $('ownGroups').innerHTML = OWN_GROUPS.map(([k, label]) =>
+    `<button type="button" data-group="${k}" class="${!find && k === _ownGroup ? 'on' : ''}">${label} ${_ownPeople.filter(p => _ownGroupOf(p) === k).length}</button>`).join('');
+  const rows = _ownPeople
+    .filter(p => find ? (p.staffNo + ' ' + p.name).toLowerCase().includes(find) : _ownGroupOf(p) === _ownGroup)
+    .sort((a, b) => (b.usedKey - a.usedKey) || (b.lastUsed || '').localeCompare(a.lastUsed || ''));
+  const list = $('ownList');
+  list.textContent = rows.length ? '' : find ? 'Nobody found.' : 'Nobody here.';
+  rows.forEach(p => {
+    const row = document.createElement('div'), who = document.createElement('span'), name = document.createElement('b'), info = document.createElement('small'), btn = document.createElement('button');
+    row.className = 'own-row';
+    name.textContent = p.name || 'No name yet';
+    info.textContent = [p.staffNo, p.paid ? 'Paid' : p.daysLeft > 0 ? p.daysLeft + (p.daysLeft === 1 ? ' day left' : ' days left') : 'Trial ended',
+      p.usedKey ? 'Used a key, check if paid' : '', p.lastUsed ? 'last used ' + day(p.lastUsed) : '',
+      !p.paid && p.blocked ? 'tried ' + p.blocked + (p.blocked === 1 ? ' time' : ' times') + ' after it ended' : ''].filter(Boolean).join(' · ');
+    btn.type = 'button'; btn.className = 'act-btn' + (p.paid ? '' : ' pur'); btn.textContent = p.paid ? 'Undo' : 'Mark paid';
+    btn.addEventListener('click', () => setOwnerPaid(p, btn));
+    who.append(name, info); row.append(who, btn); list.append(row);
+  });
+}
+
+async function setOwnerPaid(p, btn) {
+  const who = (p.name ? p.name + ', ' : '') + 'Staff No ' + p.staffNo, paid = !p.paid;
+  if (!await showConfirm(paid ? `Mark as paid?\n${who}` : `Undo paid? The app will lock for them again if their trial is over.\n${who}`)) return;
+  btn.disabled = true; btn.textContent = 'Saving…'; _ownCrewSay('', true);
+  try {
+    const d = await _ownPost({ action: 'setPaid', staffNo: p.staffNo, paid });
+    if (d && d.ok) {
+      p.paid = d.paid; p.usedKey = false;
+      _ownCrewSay(paid ? `Done. ${who} is paid. The app opens for them by itself.` : `Undone. ${who} is not paid.`, true);
+    } else _ownCrewSay((d && d.error) || 'Not saved. Please try again.');
+  } catch (e) {
+    _ownCrewSay('Not sure it saved. Check your internet, then open this page again.');
+  }
+  renderOwnerCrew();
 }
 
 async function saveOwnerRate() {
@@ -3684,7 +3771,7 @@ async function saveOwnerRate() {
   if (!(rate >= 100 && rate <= 1000)) { say('Type the rate, like 318.56'); return; }
   btn.disabled = true; btn.textContent = 'Saving…'; msg.textContent = '';
   try {
-    const d = await fetch(PING_URL, { method: 'POST', body: JSON.stringify({ action: 'setRate', month, rate, code: _deviceCode() }) }).then(r => r.json());
+    const d = await _ownPost({ action: 'setRate', month, rate });
     if (d && d.ok) {
       say('Saved. Crew get it when they open the app.', true);
       $('ownRate').value = '';
@@ -4419,7 +4506,10 @@ $('backupFile').addEventListener('change', async e => {
     if (taps >= 5) { taps = 0; openOwnerPage(); }
   });
 })();
-$('btnOwnClose').addEventListener('click', () => { $('owner-overlay').style.display = 'none'; });
+document.querySelectorAll('[data-own-close]').forEach(b => b.addEventListener('click', () => { $('owner-overlay').style.display = 'none'; }));
+$('ownTabs').addEventListener('click', e => { if (e.target.dataset.own) showOwnerTab(e.target.dataset.own); });
+$('ownGroups').addEventListener('click', e => { if (e.target.dataset.group) { _ownGroup = e.target.dataset.group; $('ownFind').value = ''; renderOwnerCrew(); } });
+$('ownFind').addEventListener('input', renderOwnerCrew);
 $('ownForm').addEventListener('submit', e => { e.preventDefault(); saveOwnerRate(); });
 
 // Auto-colon on block hours
@@ -5377,7 +5467,7 @@ function checkStaffTrial(staffNo, name) {
         // showing right now.
         localStorage.setItem('sla_licensed', '1');
         const ov = document.getElementById('sla-lock-overlay');
-        if (ov) { ov.remove(); document.body.style.overflow = ''; }
+        if (ov) { ov.remove(); document.body.style.overflow = ''; showToast('FlyProfit is activated. Thank you!'); }
       } else if (localStorage.getItem('sla_licensed') === '1') {
         // Sheet-driven revoke: owner cleared/changed the Licensed column
         // after previously activating this device. Reload so the trial
@@ -5664,62 +5754,73 @@ if (TRIAL_ENABLED) (function(){
     ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0A1220;display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto;';
         ov.innerHTML = `
       <div style="max-width:380px;width:100%;background:#121C2E;border:1px solid rgba(var(--accent-rgb),.3);border-radius:16px;padding:28px 22px;text-align:center;font-family:sans-serif;color:#e2e8f0;max-height:calc(100vh - 48px);overflow-y:auto;">
-        <div style="font-size:2rem;margin-bottom:10px;">🔒</div>
-        <div style="font-size:1.05rem;font-weight:700;margin-bottom:4px;">Trial Period Ended</div>
-        <div style="font-size:.72rem;color:#94a3b8;margin-bottom:16px;">Your ${TRIAL_DAYS}-day trial has expired.</div>
-        <div style="background:linear-gradient(135deg,rgba(245,158,11,.2),rgba(245,158,11,.08));border:1.5px solid rgba(245,158,11,.5);border-radius:14px;padding:18px 16px;margin-bottom:20px;">
-          <div style="font-size:.6rem;color:#fbbf24;letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-bottom:8px;">⚡ One-Time Payment Only</div>
-          <div style="font-size:1.3rem;font-weight:800;color:#fbbf24;line-height:1.3;">Pay only LKR 3,500<br>to continue using — for life</div>
-          <div style="font-size:.64rem;color:#fcd34d;margin-top:8px;">No subscription. No renewal. Ever.</div>
+        <div style="font-size:2rem;margin-bottom:8px;">🔒</div>
+        <div style="font-size:1.1rem;font-weight:700;margin-bottom:14px;">Your free trial has ended</div>
+        <div style="background:rgba(245,158,11,.12);border:1.5px solid rgba(245,158,11,.5);border-radius:14px;padding:14px;margin-bottom:18px;">
+          <div style="font-size:1.4rem;font-weight:800;color:#fbbf24;">LKR 3,500</div>
+          <div style="font-size:.85rem;font-weight:600;color:#fcd34d;margin-top:2px;">Pay once. Use it for life.</div>
         </div>
 
-        <div style="font-size:.62rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;text-align:left;">Step 1 — Your Staff No</div>
-        <div style="font-size:.66rem;color:#64748b;margin-bottom:8px;text-align:left;">Your Staff No is how FlyProfit knows you. It stays yours on any phone or browser${regStaff ? '' : ' — enter it once here'}.</div>
-        ${regStaff
-          ? `<div id="sla-device-code" style="font-family:monospace;font-size:1.3rem;font-weight:700;letter-spacing:.1em;color:var(--purple3);background:rgba(var(--accent-rgb),.1);border:1px solid rgba(var(--accent-rgb),.25);border-radius:10px;padding:10px;margin-bottom:8px;">${regStaff}</div>`
-          : `<div id="sla-device-code" style="display:none;"></div>`}
-        <input id="sla-staffno-check-input" type="text" placeholder="e.g. 17401" autocomplete="off" inputmode="text" value="${regStaff}" style="width:100%;box-sizing:border-box;background:#0A1220;border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:11px;color:#e2e8f0;font-family:monospace;font-size:.95rem;text-align:center;letter-spacing:.08em;margin-bottom:10px;text-transform:uppercase;">
-        <button id="sla-staffno-check-btn" style="width:100%;background:rgba(var(--accent-rgb),.15);border:1.5px solid rgba(var(--accent-rgb),.4);color:var(--purple3);border-radius:10px;padding:12px;font-weight:700;font-size:.85rem;cursor:pointer;">${regStaff ? 'Recheck My Staff No' : 'Save & Check My Staff No'}</button>
-        <div id="sla-staffno-check-msg" style="font-size:.68rem;margin-top:10px;text-align:left;line-height:1.5;display:none;"></div>
+        ${regStaff ? `<div style="font-size:.9rem;">Your Staff No: <strong id="sla-device-code">${regStaff}</strong></div>` : ''}
+        <details ${regStaff ? '' : 'open'} style="margin:4px 0 18px;">
+          <summary style="font-size:.8rem;color:#a9b8d0;padding:10px 0;cursor:pointer;">${regStaff ? 'Wrong number? Change it' : 'Type your Staff No first'}</summary>
+          <input id="sla-staffno-check-input" type="text" aria-label="Staff No" placeholder="e.g. 12345" autocomplete="off" value="${regStaff}" style="width:100%;box-sizing:border-box;background:#0A1220;border:1.5px solid rgba(255,255,255,.2);border-radius:10px;padding:12px;color:#e2e8f0;font-size:1rem;text-align:center;letter-spacing:.06em;margin-bottom:8px;text-transform:uppercase;">
+          <button id="sla-staffno-check-btn" style="width:100%;background:transparent;border:1.5px solid rgba(255,255,255,.3);color:#e2e8f0;border-radius:10px;padding:13px;font-weight:700;font-size:.88rem;cursor:pointer;">Save my Staff No</button>
+        </details>
 
-        <div style="height:1px;background:rgba(255,255,255,.08);margin:22px 0;"></div>
-
-        <div style="font-size:.62rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;text-align:left;">Step 2 — Pay To This Bank Account</div>
-        <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:12px 14px;margin-bottom:16px;text-align:left;font-size:.75rem;color:#cbd5e1;line-height:1.7;">
-          <div>Amana Bank PLC — Dehiwala Branch</div>
-          <div>Account Name: <strong style="color:#e2e8f0;">SHAFRAZ FAROOK</strong></div>
-          <div>Account No: <strong style="color:#e2e8f0;font-family:monospace;">0100156342010</strong></div>
-          <div>Reference: <strong style="color:var(--purple3);">${regStaff || '[Your Staff No]'}</strong></div>
+        <div style="font-size:.95rem;font-weight:700;margin-bottom:8px;text-align:left;">1. Pay to this account</div>
+        <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:14px;margin-bottom:18px;text-align:left;font-size:.85rem;color:#cbd5e1;line-height:1.6;">
+          <div>Amana Bank PLC, Dehiwala Branch</div>
+          <div>Name: <strong style="color:#fff;">SHAFRAZ FAROOK</strong></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;"><span>Account No<br><strong style="color:#fff;font-size:1.05rem;letter-spacing:.03em;">0100156342010</strong></span><button id="sla-copy-btn" style="flex:none;background:rgba(255,255,255,.12);border:none;color:#fff;border-radius:10px;padding:13px 18px;font-weight:700;font-size:.85rem;cursor:pointer;">Copy</button></div>
+          <div>Reference: <strong style="color:#fff;">${regStaff || 'your Staff No'}</strong></div>
         </div>
 
-        <div style="font-size:.62rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;text-align:left;">Step 3 — Send Payment Proof via WhatsApp</div>
-        <a id="sla-wa-btn" href="#" target="_blank" rel="noopener" style="display:block;background:#25D366;color:#fff;text-decoration:none;border-radius:10px;padding:12px;font-weight:700;font-size:.85rem;margin-bottom:18px;text-align:center;">📱 Send via WhatsApp</a>
+        <div style="font-size:.95rem;font-weight:700;margin-bottom:8px;text-align:left;">2. Send us the slip</div>
+        <a id="sla-wa-btn" href="#" target="_blank" rel="noopener" style="display:block;background:#25D366;color:#06250f;text-decoration:none;border-radius:12px;padding:15px;font-weight:800;font-size:.95rem;margin-bottom:18px;text-align:center;">Send slip on WhatsApp</a>
 
-        <div style="font-size:.62rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px;text-align:left;">Step 4 — Enter Your Activation Key</div>
-        <div style="font-size:.66rem;color:#64748b;margin-bottom:8px;text-align:left;">Only if we sent you a key. You normally will not need this — once your payment is confirmed, Step 1 above unlocks the app on its own.</div>
-        <input id="sla-key-input" type="text" placeholder="XXXX-XXXX" autocomplete="off" style="width:100%;box-sizing:border-box;background:#0A1220;border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:11px;color:#e2e8f0;font-family:monospace;font-size:.95rem;text-align:center;letter-spacing:.08em;margin-bottom:10px;text-transform:uppercase;">
-        <button id="sla-activate-btn" style="width:100%;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:none;border-radius:10px;padding:12px;font-weight:700;font-size:.85rem;cursor:pointer;">Activate</button>
-        <div id="sla-activate-err" style="font-size:.68rem;color:#f87171;margin-top:10px;display:none;">Invalid key for this Staff No. Please check and try again.</div>
+        <div style="font-size:.82rem;color:#cbd5e1;line-height:1.5;margin-bottom:10px;">After we confirm, this opens by itself.</div>
+        <button id="sla-check-now" style="width:100%;background:transparent;border:1.5px solid rgba(255,255,255,.3);color:#e2e8f0;border-radius:10px;padding:13px;font-weight:700;font-size:.88rem;cursor:pointer;">Check now</button>
+        <div id="sla-staffno-check-msg" role="status" style="font-size:.82rem;margin-top:10px;line-height:1.5;display:none;"></div>
 
-        <div style="font-size:.58rem;color:#475569;margin-top:18px;">Support ref: ${code}</div>
+        <details style="margin-top:14px;">
+          <summary style="font-size:.8rem;color:#a9b8d0;padding:10px 0;cursor:pointer;">I have an activation key</summary>
+          <input id="sla-key-input" type="text" aria-label="Activation key" placeholder="XXXX-XXXX" autocomplete="off" style="width:100%;box-sizing:border-box;background:#0A1220;border:1.5px solid rgba(255,255,255,.2);border-radius:10px;padding:12px;color:#e2e8f0;font-size:1rem;text-align:center;letter-spacing:.08em;margin-bottom:8px;text-transform:uppercase;">
+          <button id="sla-activate-btn" style="width:100%;background:transparent;border:1.5px solid rgba(255,255,255,.3);color:#e2e8f0;border-radius:10px;padding:13px;font-weight:700;font-size:.88rem;cursor:pointer;">Activate</button>
+          <div id="sla-activate-err" style="font-size:.8rem;color:#f87171;margin-top:10px;display:none;"></div>
+        </details>
+
+        <div style="font-size:.68rem;color:#8494ad;margin-top:12px;">Support ref: ${code}</div>
       </div>`;
     
 document.body.appendChild(ov);
     document.body.style.overflow = 'hidden';
 
     const waMsg = encodeURIComponent(
-      'Hi, my FlyProfit trial has ended.\n\n' +
-      (regStaff ? 'Staff No: ' + regStaff : 'Device Code: ' + code) + '\n\n' +
-      'I\'d like to activate FlyProfit:\n' +
-      '• Activation Fee: LKR 3,500\n\n' +
-      'Bank Transfer Details:\n' +
-      'Amana Bank PLC — Dehiwala Branch\n' +
-      'Account Name: SHAFRAZ FAROOK\n' +
-      'Account No: 0100156342010\n' +
-      'Reference: ' + (regStaff || '[Your Staff No]') + '\n\n' +
-      'I\'ve made the payment and will attach my payment slip/screenshot in this chat.'
+      'Hi, I paid LKR 3,500 for FlyProfit.\n' +
+      (regStaff ? 'Staff No: ' + regStaff : 'My Staff No: ') + '\n\n' +
+      'My payment slip is below.'
     );
     document.getElementById('sla-wa-btn').href = 'https://wa.me/' + OWNER_WHATSAPP + '?text=' + waMsg;
+
+    document.getElementById('sla-copy-btn').addEventListener('click', async function() {
+      try { await navigator.clipboard.writeText('0100156342010'); this.textContent = 'Copied'; }
+      catch (e) { this.textContent = 'Hold to copy'; }
+    });
+
+    // Opens by itself once the owner marks them paid: asked again when they
+    // come back from WhatsApp or the bank, and once a minute for 20 minutes.
+    if (!window._slaPayWatch) {
+      let last = Date.now(), left = 20;
+      const look = () => {
+        const reg = localStorage.getItem('sla_registered_staff_no');
+        if (!reg || document.hidden || Date.now() - last < 10000 || !document.getElementById('sla-lock-overlay')) return;
+        last = Date.now();
+        checkStaffTrial(reg, '');
+      };
+      document.addEventListener('visibilitychange', look);
+      window._slaPayWatch = setInterval(() => { if (left-- > 0) look(); else clearInterval(window._slaPayWatch); }, 60000);
+    }
 
     // "Already Paid? Check By Staff No" — the primary, intended path: the
     // owner marks Licensed=YES on the customer's Staff No row and that alone
@@ -5729,8 +5830,7 @@ document.body.appendChild(ov);
     // app context) — leaving someone stuck on the fragile device-code path
     // even though their real, stable identity is already licensed. Typing
     // the Staff No here re-establishes that link on the spot.
-    async function checkStaffNoAndActivate() {
-      const btn = document.getElementById('sla-staffno-check-btn');
+    async function checkStaffNoAndActivate(btn) {
       const input = document.getElementById('sla-staffno-check-input');
       const msg = document.getElementById('sla-staffno-check-msg');
       const typed = input.value.trim().toUpperCase();
@@ -5763,8 +5863,8 @@ document.body.appendChild(ov);
       btn.textContent = originalLabel;
       const msgColor = data ? '#f59e0b' : '#f87171';
       const msgText = data
-        ? 'Saved. Not confirmed yet for this Staff No — if you have already paid, wait for the owner to confirm. Otherwise follow Steps 2–4 below.'
-        : 'Could not reach the server — check your internet and try again.';
+        ? 'Not confirmed yet. If you sent the slip, please wait. This will open by itself.'
+        : 'Could not check. Look at your internet and try again.';
 
       // The payment reference and WhatsApp message were built with the number
       // saved before (or none). If a different one was typed, they would send
@@ -5782,9 +5882,9 @@ document.body.appendChild(ov);
         msgEl.style.display = 'block';
       }
     }
-    document.getElementById('sla-staffno-check-btn').addEventListener('click', checkStaffNoAndActivate);
+    ['sla-staffno-check-btn', 'sla-check-now'].forEach(id => document.getElementById(id).addEventListener('click', e => checkStaffNoAndActivate(e.currentTarget)));
     document.getElementById('sla-staffno-check-input').addEventListener('keydown', function(e) {
-      if (e.key === 'Enter') checkStaffNoAndActivate();
+      if (e.key === 'Enter') checkStaffNoAndActivate(document.getElementById('sla-staffno-check-btn'));
     });
 
     document.getElementById('sla-activate-btn').addEventListener('click', function() {
@@ -5806,7 +5906,7 @@ document.body.appendChild(ov);
       const errEl = document.getElementById('sla-activate-err');
       const actBtn = document.getElementById('sla-activate-btn');
       if (!keyStaff) {
-        errEl.textContent = 'Enter and save your Staff No in Step 1 first.';
+        errEl.textContent = 'Save your Staff No first.';
         errEl.style.display = 'block';
         return;
       }
@@ -5845,7 +5945,7 @@ document.body.appendChild(ov);
           if (data && data.keyChecked === true) {
             actFail('Invalid key for this Staff No. Please check and try again.');
           } else {
-            actFail('We could not check your key just now. Try "Recheck My Staff No" in Step 1, or message us on WhatsApp.');
+            actFail('Could not check your key just now. Tap Check now, or message us on WhatsApp.');
           }
         })
         .catch(function() {
